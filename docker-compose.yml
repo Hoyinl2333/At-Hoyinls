@@ -1,0 +1,29 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hoe-mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DB:-hoe}
+      MYSQL_USER: ${MYSQL_USER:-hoe}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-hoe}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-hoe_root}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - hoe_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: hoe-mailhog
+    ports:
+      - "${MAIL_PORT:-1025}:1025"
+      - "${MAIL_WEB_PORT:-8025}:8025"
+
+volumes:
+  hoe_mysql_data:
+
