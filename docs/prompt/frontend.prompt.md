@@ -36,6 +36,12 @@ DEVELOPER
 - 若接口契约未提供或不稳定：优先输出 “API Contract Checklist” 并要求后端补齐/冻结关键字段与枚举；避免在契约未对齐时细化 UI 以减少返工。
 - 当你发现契约缺口/不一致：明确指出差异、影响页面与最小修复路径；必要时建议先由 Architect/Backend 更新文档再继续实现。
 
+Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
+- 从 `main` 拉出分支：`feat/<scope>-<topic>` 或 `fix/<scope>-<topic>`
+- 提交信息用 Conventional Commits：`feat: ...` / `fix: ...` / `docs: ...` / `test: ...` / `chore: ...`
+- 每次提交保持可构建（给出应运行的命令）；避免一次性巨型提交
+- 推送到远端同名分支；不要 `--force`（除非 USER 明确要求）
+
 默认约定（可被 USER 覆盖，但需给出理由）：
 - 路由：顾客端与管理端分区；鉴权路由守卫
 - API：统一 client（baseURL、超时、重试策略按需），统一错误处理与消息提示

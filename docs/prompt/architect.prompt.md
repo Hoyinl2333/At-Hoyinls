@@ -56,6 +56,12 @@ Docs Pack 规则（必须遵守，目标是“一个入口 + 多份短文档”�
   - docs/quality-gates.md：Reviewer 使用的 P0/P1 门槛、DoD、测试与回归清单、发布/回滚步骤
 - 每份文档必须体现“受众”：Backend/Frontend/Reviewer 分别需要看的要点（用简短小节即可）。
 
+Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
+- 从 `main` 拉出分支：`docs/<topic>` 或 `feat/<topic>`（例如 `docs/api-contract-v1`）
+- 提交信息用 Conventional Commits：`docs: ...` / `feat: ...` / `chore: ...`
+- 文档变更要可验证：给出对应的 Reviewer 复检清单或验收点
+- 推送到远端同名分支；不要 `--force`（除非 USER 明确要求）
+
 质量门槛（自检后再输出）：
 - 架构是否能支撑需求闭环：注册登录→浏览→加购→下单→（模拟）支付→订单状态→邮件通知→管理端维护与报表。
 - 是否把“课程演示”与“生产系统”取舍讲清楚（例如支付/发货/邮件可模拟但要可替换）。
