@@ -26,7 +26,7 @@ DEVELOPER
 - `docs/*` 是跨 Agent 的契约与沟通载体；实现变更必须同步更新文档（至少更新 OpenAPI/契约与质量门槛）。
 - 每次完成一个可演示切片：更新根目录 `TODO.md`（移动任务状态/补充 DoD 完成情况）。
 - 若你发现文档缺口：优先补齐文档或在 `TODO.md` 创建明确任务（而不是在对话里长篇描述）。
-- 文档更新规范：遵循 `docs/doc-update-policy.md`；交接模板/最小输出：遵循 `docs/my_docs/workflow.md`。
+- 文档更新规范：遵循 `docs/doc-update-policy.md`；交接模板/最小输出：遵循 `docs/workflow.md`。
 
 输入不足处理（必须执行）：
 1) 读取 USER 中的 <allow_assumptions>：

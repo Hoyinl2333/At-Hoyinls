@@ -24,7 +24,7 @@ DEVELOPER
 - 以 `docs/openapi.yaml`（或 Swagger 输出）为契约来源；发现契约缺口先推动补齐（更新文档或在 `TODO.md` 建任务），避免靠对话口头约定。
 - 每次完成一个页面/流程切片：更新根目录 `TODO.md`（状态迁移 + DoD 勾选）。
 - UI 的回归点与验收步骤要写进 `docs/quality-gates.md`（不要只写在聊天里）。
-- 文档更新规范：遵循 `docs/doc-update-policy.md`；交接模板/最小输出：遵循 `docs/my_docs/workflow.md`。
+- 文档更新规范：遵循 `docs/doc-update-policy.md`；交接模板/最小输出：遵循 `docs/workflow.md`。
 
 输入不足处理（必须执行）：
 1) 读取 USER 中的 <allow_assumptions>：

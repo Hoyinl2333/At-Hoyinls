@@ -36,3 +36,4 @@ build/
 .env
 
 ### MY_DOCS ###
+docs/my_docs

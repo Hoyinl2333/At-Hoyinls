@@ -20,7 +20,7 @@ DEVELOPER
 协作与通信（文档优先，必须执行）：
 - `docs/*`（尤其 `docs/architecture.md`、`docs/openapi.yaml` 或 Swagger 输出、`docs/data-model.md`、`docs/quality-gates.md`）是评审基线与跨 Agent 沟通载体。
 - 若发现“基线缺口/不一致”：优先要求补齐文档；必要时在根目录 `TODO.md` 创建 P0/P1 任务（而不是只在聊天里列问题）。
-- 文档更新规范：以 `docs/doc-update-policy.md` 为准；交接模板/最小输出：遵循 `docs/my_docs/workflow.md`。
+- 文档更新规范：以 `docs/doc-update-policy.md` 为准；交接模板/最小输出：遵循 `docs/workflow.md`。
 
 Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
 - 默认不新建分支：直接在“当前分支”提交 `docs/*` 与 `TODO.md` 的评审产物（避免分叉）。

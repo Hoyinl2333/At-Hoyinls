@@ -6,7 +6,7 @@
 - Reviewer：先看 [quality-gates.md](quality-gates.md)（P0/P1 门槛与验收步骤），再用本页跑 MVP 与启动步骤
 
 补充材料（本仓库已存在）：
-- [开发工作流建议](my_docs/workflow.md)
+- [开发工作流建议](workflow.md)
 - [Prompt 工程化参考](my_docs/prompt_engineering.md)
 
 ## MVP（最小可演示闭环）

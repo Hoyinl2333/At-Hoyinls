@@ -11,7 +11,7 @@
 - 以 `docs/doc-update-policy.md` 为准（API/DB/状态机/验收等变更应更新哪些文档）。
 
 ## 工作流与最小输出
-- 以 `docs/my_docs/workflow.md` 为准（最小输出、交接块模板、分支协作）。
+- 以 `docs/workflow.md` 为准（最小输出、交接块模板、分支协作）。
 - 每次任务结束，输出必须保持最小化：
   - `ChangedFiles:`（本次修改/新增的文件）
   - `Verify:`（应运行命令/回归步骤）
