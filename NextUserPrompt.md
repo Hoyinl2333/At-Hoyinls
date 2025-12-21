@@ -2,13 +2,13 @@
 
 CurrentBranch: feat/backend-foundation
 NextRole: Frontend
-GeneratedAt: 2025-12-22T01:03:00+08:00
+GeneratedAt: 2025-12-22T01:22:15+08:00
 
 ## Next USER Prompt
 ```text
 <allow_assumptions>true</allow_assumptions>
 
-目标：Slice-1 后端已具备接口雏形/基础能力，进入前端联调与演示闭环（Customer + Admin），按 SoT 开发避免返工。
+目标：Slice-1 后端已合入 main，进入前端联调与演示闭环（Customer + Admin），按 SoT 开发避免返工。
 
 事实来源（强制）
 - 契约 SoT：docs/openapi.yaml（任何字段/路径/状态码变更先改这里）
