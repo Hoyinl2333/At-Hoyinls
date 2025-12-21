@@ -25,15 +25,16 @@ import com.ho.hoecommerce.config.OpenApiConfig;
 import com.ho.hoecommerce.config.SecurityConfig;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
 @WebMvcTest(controllers = AuthController.class)
 @Import({
@@ -43,15 +44,26 @@ import org.springframework.test.web.servlet.MvcResult;
         ApiResponseAdvice.class,
         ApiExceptionHandler.class,
         RestAuthenticationEntryPoint.class,
-        RestAccessDeniedHandler.class
+        RestAccessDeniedHandler.class,
+        HoECommerceApplicationTests.EnableWebSecurityForTest.class
 })
 class HoECommerceApplicationTests {
+
+    @TestConfiguration
+    @EnableWebSecurity
+    static class EnableWebSecurityForTest {
+    }
 
     @TestConfiguration
     static class TestProps {
         @Bean
         JwtProperties jwtProperties() {
             return new JwtProperties("hoecommerce", 3600, "test-secret-test-secret-test-secret-32b");
+        }
+
+        @Bean
+        ObjectMapper objectMapper() {
+            return new ObjectMapper();
         }
     }
 
@@ -61,7 +73,7 @@ class HoECommerceApplicationTests {
     @Autowired
     ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     AuthService authService;
 
     @Test
