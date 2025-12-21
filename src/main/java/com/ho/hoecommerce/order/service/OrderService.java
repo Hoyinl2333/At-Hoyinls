@@ -1,0 +1,187 @@
+package com.ho.hoecommerce.order.service;
+
+import com.ho.hoecommerce.cart.entity.CartItemEntity;
+import com.ho.hoecommerce.cart.repo.CartItemRepository;
+import com.ho.hoecommerce.catalog.entity.ProductEntity;
+import com.ho.hoecommerce.catalog.model.ProductStatus;
+import com.ho.hoecommerce.catalog.repo.ProductRepository;
+import com.ho.hoecommerce.common.api.ErrorCode;
+import com.ho.hoecommerce.common.exception.BadRequestException;
+import com.ho.hoecommerce.common.exception.ConflictException;
+import com.ho.hoecommerce.common.exception.ForbiddenException;
+import com.ho.hoecommerce.common.exception.NotFoundException;
+import com.ho.hoecommerce.common.id.NoGenerator;
+import com.ho.hoecommerce.common.security.CurrentUser;
+import com.ho.hoecommerce.order.api.dto.OrderDetail;
+import com.ho.hoecommerce.order.api.dto.OrderItemSnapshot;
+import com.ho.hoecommerce.order.api.dto.OrderSummary;
+import com.ho.hoecommerce.order.api.dto.PageOrderSummary;
+import com.ho.hoecommerce.order.entity.OrderEntity;
+import com.ho.hoecommerce.order.entity.OrderItemEntity;
+import com.ho.hoecommerce.order.model.OrderStatus;
+import com.ho.hoecommerce.order.repo.OrderItemRepository;
+import com.ho.hoecommerce.order.repo.OrderRepository;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class OrderService {
+    public record CreateOrderResult(boolean created, OrderSummary order) {
+    }
+
+    private final CartItemRepository cartItemRepository;
+    private final ProductRepository productRepository;
+    private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
+
+    public OrderService(
+            CartItemRepository cartItemRepository,
+            ProductRepository productRepository,
+            OrderRepository orderRepository,
+            OrderItemRepository orderItemRepository
+    ) {
+        this.cartItemRepository = cartItemRepository;
+        this.productRepository = productRepository;
+        this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
+    }
+
+    @Transactional
+    public CreateOrderResult createFromCart(CurrentUser user, String idempotencyKey) {
+        OrderEntity existing = orderRepository.findByUserIdAndIdempotencyKey(user.id(), idempotencyKey).orElse(null);
+        if (existing != null) {
+            return new CreateOrderResult(false, toSummary(existing));
+        }
+
+        try {
+            return doCreateFromCart(user, idempotencyKey);
+        } catch (DataIntegrityViolationException ex) {
+            OrderEntity byKey = orderRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
+            if (byKey == null) {
+                throw ex;
+            }
+            if (byKey.getUserId() != user.id()) {
+                throw new ConflictException(ErrorCode.BIZ_IDEMPOTENCY_CONFLICT, "idempotency key conflict");
+            }
+            return new CreateOrderResult(false, toSummary(byKey));
+        }
+    }
+
+    private CreateOrderResult doCreateFromCart(CurrentUser user, String idempotencyKey) {
+        List<CartItemEntity> cartItems = cartItemRepository.findByUserId(user.id());
+        if (cartItems.isEmpty()) {
+            throw new BadRequestException("cart is empty");
+        }
+
+        Map<Long, ProductEntity> products = productRepository.findAllById(cartItems.stream().map(CartItemEntity::getProductId).toList())
+                .stream()
+                .collect(java.util.stream.Collectors.toMap(ProductEntity::getId, Function.identity()));
+
+        for (CartItemEntity ci : cartItems) {
+            ProductEntity p = products.get(ci.getProductId());
+            if (p == null || p.getStatus() != ProductStatus.ON_SALE) {
+                throw new ConflictException(ErrorCode.BIZ_STOCK_NOT_ENOUGH, "stock not enough");
+            }
+            int updated = productRepository.decreaseStock(p.getId(), ci.getQuantity());
+            if (updated != 1) {
+                throw new ConflictException(ErrorCode.BIZ_STOCK_NOT_ENOUGH, "stock not enough");
+            }
+        }
+
+        BigDecimal total = cartItems.stream()
+                .map(ci -> {
+                    ProductEntity p = products.get(ci.getProductId());
+                    return p.getPrice().multiply(BigDecimal.valueOf(ci.getQuantity()));
+                })
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        OrderEntity order = new OrderEntity();
+        order.setOrderNo(NoGenerator.orderNo());
+        order.setUserId(user.id());
+        order.setStatus(OrderStatus.CREATED);
+        order.setTotalAmount(total);
+        order.setPayAmount(total);
+        order.setIdempotencyKey(idempotencyKey);
+        OrderEntity saved = orderRepository.save(order);
+
+        for (CartItemEntity ci : cartItems) {
+            ProductEntity p = products.get(ci.getProductId());
+            OrderItemEntity item = new OrderItemEntity();
+            item.setOrderId(saved.getId());
+            item.setProductId(p.getId());
+            item.setProductNameSnapshot(p.getName());
+            item.setUnitPriceSnapshot(p.getPrice());
+            item.setQuantity(ci.getQuantity());
+            item.setLineAmount(p.getPrice().multiply(BigDecimal.valueOf(ci.getQuantity())));
+            orderItemRepository.save(item);
+        }
+
+        cartItemRepository.deleteByUserId(user.id());
+        return new CreateOrderResult(true, toSummary(saved));
+    }
+
+    @Transactional(readOnly = true)
+    public PageOrderSummary listMyOrders(CurrentUser user, int page, int size, OrderStatus status) {
+        int safePage = Math.max(page, 1);
+        int safeSize = Math.min(Math.max(size, 1), 200);
+        Pageable pageable = PageRequest.of(safePage - 1, safeSize);
+        Page<OrderEntity> orders = (status == null)
+                ? orderRepository.findByUserId(user.id(), pageable)
+                : orderRepository.findByUserIdAndStatus(user.id(), status, pageable);
+
+        return new PageOrderSummary(
+                orders.getContent().stream().map(OrderService::toSummary).toList(),
+                safePage,
+                safeSize,
+                orders.getTotalElements()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public OrderDetail getMyOrderDetail(CurrentUser user, String orderNo) {
+        OrderEntity order = orderRepository.findByOrderNo(orderNo)
+                .orElseThrow(() -> new NotFoundException("order not found"));
+        if (order.getUserId() != user.id()) {
+            throw new ForbiddenException("forbidden");
+        }
+        List<OrderItemSnapshot> items = orderItemRepository.findByOrderId(order.getId()).stream()
+                .map(i -> new OrderItemSnapshot(
+                        i.getProductId(),
+                        i.getProductNameSnapshot(),
+                        i.getUnitPriceSnapshot(),
+                        i.getQuantity(),
+                        i.getLineAmount()
+                ))
+                .toList();
+        return new OrderDetail(order.getOrderNo(), order.getStatus(), order.getPayAmount(), order.getCreatedAt(), items);
+    }
+
+    @Transactional
+    public void cancelMyOrder(CurrentUser user, String orderNo) {
+        OrderEntity order = orderRepository.findByOrderNo(orderNo)
+                .orElseThrow(() -> new NotFoundException("order not found"));
+        if (order.getUserId() != user.id()) {
+            throw new ForbiddenException("forbidden");
+        }
+        if (order.getStatus() != OrderStatus.CREATED) {
+            throw new ConflictException(ErrorCode.BIZ_ORDER_STATE_INVALID, "order state invalid");
+        }
+        order.setStatus(OrderStatus.CANCELED);
+        order.setCanceledAt(Instant.now());
+        orderRepository.save(order);
+    }
+
+    private static OrderSummary toSummary(OrderEntity order) {
+        return new OrderSummary(order.getOrderNo(), order.getStatus(), order.getPayAmount(), order.getCreatedAt());
+    }
+}
+
