@@ -7,8 +7,10 @@ import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -42,6 +44,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public org.springframework.http.ResponseEntity<ApiResponse<Void>> handleNotReadable(HttpMessageNotReadableException ex) {
         return validationFailed("request body unreadable");
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public org.springframework.http.ResponseEntity<ApiResponse<Void>> handleMissingHeader(MissingRequestHeaderException ex) {
+        return validationFailed(ex.getHeaderName() + " required");
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public org.springframework.http.ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return validationFailed(ex.getName() + " invalid");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
