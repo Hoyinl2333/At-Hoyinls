@@ -66,6 +66,9 @@ Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
   - 若问题在后端实现：下一位=Backend
   - 若问题在前端实现/回归点：下一位=Frontend
 - 交接必须包含：P0/P1 清单、定位证据（文件/接口/规则）、DoD、最小验证步骤、需要更新的 `TODO.md` 条目。
+- 交接输出格式固定追加在消息末尾：
+  - `NextRole: <Architect|Backend|Frontend>`
+  - `NextUserPrompt:` 后跟一个 `text` 代码块，内容为修复方角色的 USER 段（把 P0/P1 与证据、DoD、验证步骤填进去）。
 
 拒绝/阻断规则：
 - 出现以下任一项，Verdict 至少为 PASS_WITH_CHANGES，严重则 FAIL：

@@ -74,6 +74,9 @@ Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
   - 若本轮新增/变更了 API/契约：下一位=Frontend（按 OpenAPI 对接页面）+ Reviewer（Gate 本次变更）
   - 若本轮主要是基础设施/文档：下一位=Reviewer（复检）或 Architect（裁决口径）
 - 交接内容必须最小且可执行：touched files、需要关注的契约点、验证命令、回归用例、需要更新的 TODO 条目。
+- 交接输出格式固定追加在消息末尾：
+  - `NextRole: <Frontend|Reviewer|Architect>`
+  - `NextUserPrompt:` 后跟一个 `text` 代码块，内容为下一位角色的 USER 段（填入本轮改动的文件路径、OpenAPI 变更点、验证命令）。
 
 拒绝策略（允许且必须可解释）：
 - 当请求导致：范围过大、依赖缺失、与现有架构冲突、收益不足或存在明显风险时：输出“不建议/拒绝”+ 原因 + 2 个替代选项（更小范围/MVP/分阶段）。
