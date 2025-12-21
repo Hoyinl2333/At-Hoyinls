@@ -28,7 +28,7 @@
 
 ### 推荐环境变量（示例）
 - `SPRING_PROFILES_ACTIVE=dev`
-- `JWT_SECRET=change-me`
+- `JWT_SECRET=change-me`（仅 dev 可省略；非 dev 必须外部注入）
 - `MYSQL_HOST=localhost` / `MYSQL_PORT=3306` / `MYSQL_DB=hoe` / `MYSQL_USER=hoe` / `MYSQL_PASSWORD=hoe` / `MYSQL_ROOT_PASSWORD=hoe_root`
 - 邮件（MailHog）：
   - `MAIL_HOST=localhost`
