@@ -16,6 +16,7 @@
 - MySQL 可连：`nc -z 127.0.0.1 3306` 或 `mysql -h 127.0.0.1 -P 3306 -u hoe -phoe -e "SELECT 1;"`
 - MailHog UI 可打开：`http://localhost:8025`（默认；可在 `.env` 改 `MAIL_WEB_PORT`）
 - 文档明确：端口、环境变量（对齐 `docker-compose.yml` / `.env`）、默认账号（管理员）、演示步骤
+- 测试在 JDK 25+ 稳定：`pom.xml` 已为 surefire 固化 `-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading`（避免 Mockito/ByteBuddy 自附加失败）
 
 3) 鉴权与权限边界清晰
 - `/api/v1/admin/**` 必须 `ROLE_ADMIN`

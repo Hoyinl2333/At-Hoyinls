@@ -4,9 +4,9 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/backend-foundation
-- NextRole: Backend
+- NextRole: Reviewer
 - LastUpdated: 2025-12-21
-- Verification (latest): `./mvnw -DskipTests package`（OK）；`./mvnw test`（本机 Java 25 失败：Mockito/ByteBuddy attach）
+- Verification (latest): Java 25.0.1；`./mvnw -DskipTests package`（OK）；`./mvnw test`（连续 2 次 OK）
 
 ## 本轮评审范围
 - backend PR（对比：`main..feat/backend-foundation`）
@@ -31,11 +31,11 @@
     - 新增最小测试：Auth 注册/登录；`/api/v1/me` 的 401；`/api/v1/admin/**` 的 403；并断言响应 envelope 单层一致
     - `./mvnw test` 在干净环境可运行（不依赖本机已安装 MySQL；可选 Testcontainers）
 
-- [ ] 修复 `./mvnw test` 在 Java 25 下不可运行（Mockito/ByteBuddy attach 失败）
+- [x] 修复 `./mvnw test` 在 Java 25 下不可运行（Mockito/ByteBuddy attach 失败）
   - Evidence：`src/test/java/com/ho/hoecommerce/HoECommerceApplicationTests.java:36`、`target/surefire-reports/TEST-com.ho.hoecommerce.HoECommerceApplicationTests.xml:156`
-  - DoD（二选一即可）：
-    - 明确并强制项目使用 Java 21（文档/工具链），保证 `./mvnw test` 可在“干净环境”复现；或
-    - 在测试运行参数中加入 `-Djdk.attach.allowAttachSelf=true`（必要时再加 `-XX:+EnableDynamicAgentLoading`），使 `./mvnw test` 在 Java 25 也能通过
+  - DoD：
+    - 为 surefire 固化 `-Djdk.attach.allowAttachSelf=true`（必要时含 `-XX:+EnableDynamicAgentLoading`），保证 `./mvnw test` 在 Java 25+ 稳定可复现；
+    - 回归：本机连续跑 2 次 `./mvnw test` 均通过。
 
 ## P1（建议）
 - [x] OpenAPI 契约落盘并作为跨端基线（当前为最小手工版本，导出脚本待在可运行环境复核）
