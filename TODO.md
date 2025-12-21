@@ -4,16 +4,15 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/backend-foundation
-- NextRole: Backend
+- NextRole: Reviewer
 - LastUpdated: 2025-12-21
 - ContractSoT: `docs/openapi.yaml`
 - Verification (latest):
-  - Java 21（基线，`pom.xml` 的 `java.version=21`）：
+  - 本机（Java 25.0.1）：
     - `java -version`
     - `./mvnw -DskipTests package`
     - `./mvnw test`
-    - `./mvnw test`（二次确认无波动；建议干净环境/CI 复检）
-  - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限（见 `docs/workflow.md`）
+  - 备注：`pom.xml` 已为 surefire 固化 `-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading`，用于 JDK25+ 的 Mockito/ByteBuddy attach 稳定性；建议在“干净环境/CI”再复检一次。
 
 ## This Week
 - [x] [Docs][P1] 契约先行：确认 `docs/openapi.yaml` 覆盖 MVP 闭环且无矛盾
