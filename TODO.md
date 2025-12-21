@@ -44,9 +44,10 @@
   - Evidence：`src/main/java/com/ho/hoecommerce/payment/api/PaymentController.java`、`src/main/java/com/ho/hoecommerce/payment/api/PaymentMockController.java`、`src/test/java/com/ho/hoecommerce/payment/PaymentMockControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-- [ ] [Backend][P0] Slice-1：Shipment（管理端发货幂等 + 用户查发货）
+- [x] [Backend][P0] Slice-1：Shipment（管理端发货幂等 + 用户查发货）
   - DoD：实现 `POST /api/v1/admin/orders/{orderNo}/ship` 幂等（201/200）+ `GET /api/v1/shipments/{orderNo}` 所有权校验
   - Tests：覆盖发货幂等与未支付发货 409
+  - Evidence：`src/main/java/com/ho/hoecommerce/admin/api/AdminShipmentController.java`、`src/main/java/com/ho/hoecommerce/shipment/service/ShipmentService.java`、`src/test/java/com/ho/hoecommerce/shipment/AdminShipmentControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
 - [ ] [Backend][P1] Slice-1：Reporting（最小销售统计）
@@ -54,10 +55,11 @@
   - Tests：至少 1 条 admin 403/200 的权限验证
   - Related docs：`docs/openapi.yaml`
 
-- [ ] [Backend][P1] Slice-1：Outbox 邮件（发货后可见）
+- [x] [Backend][P1] Slice-1：Outbox 邮件（发货后可见）
   - DoD：订单发货后写 `email_outbox` 并由定时任务发送到 MailHog（不新增对外 API；可先保证单实例下不重复发送）
   - Verify：`docker compose up -d` 后 MailHog UI 可看到邮件
   - Related docs：`docs/architecture.md`、`docs/data-model.md`、`docs/quality-gates.md`
+  - Evidence：`src/main/java/com/ho/hoecommerce/shipment/service/ShipmentService.java`（enqueue outbox）`src/main/java/com/ho/hoecommerce/notification/job/EmailOutboxScheduler.java`
 
 ## In Progress
 - (empty)
