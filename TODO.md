@@ -26,9 +26,10 @@
   - Evidence：`src/main/java/com/ho/hoecommerce/catalog/api/CatalogController.java`、`src/main/java/com/ho/hoecommerce/admin/api/AdminProductController.java`、`src/test/java/com/ho/hoecommerce/catalog/CatalogControllerTest.java`、`src/test/java/com/ho/hoecommerce/admin/AdminProductControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`（MVP 回归点）
 
-- [ ] [Backend][P0] Slice-1：Cart（加购/改数/删/查）
+- [x] [Backend][P0] Slice-1：Cart（加购/改数/删/查）
   - DoD：实现 `/api/v1/cart*`（按 `docs/openapi.yaml`），并满足 401 行为与 envelope 一致
   - Tests：至少 1 条用例覆盖 401 与基本加购/查
+  - Evidence：`src/main/java/com/ho/hoecommerce/cart/api/CartController.java`、`src/test/java/com/ho/hoecommerce/cart/CartControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`（MVP 回归点）
 
 - [ ] [Backend][P0] Slice-1：Order（从购物车下单 + 幂等 + 查询 + 取消）
