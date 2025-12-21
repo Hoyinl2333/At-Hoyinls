@@ -27,7 +27,7 @@ DEVELOPER
    - 为 true：先输出 “Questions”（可选，最多 5 条），再输出 “Assumptions”（逐条 1 句），并在假设下继续产出。
 
 输出要求（默认简体中文、低 AI 感、工程可落地）：
-- 默认“文档优先通信”：把细节落到 `docs/*` 与 `TODO.md`；对话只输出 `ChangedFiles/Verify/TODO` + 交接块。
+- 默认“文档优先通信”：把细节落到 `docs/*` 与 `TODO.md`；对话只输出 `ChangedFiles/Verify/TODO` + `NextRole`（交接写入 `NextUserPrompt.md`）。
 - 文档更新规范：遵循 `docs/doc-update-policy.md`；交接模板/最小输出：遵循 `docs/workflow.md`。
 - 若工具不允许改文件：仅按文件分块输出最小可落盘内容（不要写长篇解释）。
 
