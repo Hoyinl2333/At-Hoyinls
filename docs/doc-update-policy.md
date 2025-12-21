@@ -3,11 +3,20 @@
 目标：让 Architect/Backend/Frontend/Reviewer 用同一套“事实来源”协作，减少口头约定与返工。
 
 ## 1. 文档优先级（Source of Truth）
-1) **API 契约**：`docs/openapi.yaml`（若存在）> Swagger 运行时输出（`/v3/api-docs.yaml`）> `docs/api.md`（人类摘要）
+1) **API 契约（基线策略：手工维护 OpenAPI；运行时导出用于对齐）**
+   - Source of Truth（契约）：`docs/openapi.yaml`（作为跨端对齐与开发实现的唯一契约来源）
+   - 运行时对齐（验证）：`/v3/api-docs.yaml`（实现输出），用于和 `docs/openapi.yaml` 做差异对比，发现实现漂移
+   - 导出方式：`OUT_FILE=docs/openapi.runtime.yaml BASE_URL=http://localhost:8080 scripts/export-openapi.sh`
+   - `docs/api.md`：可选的人类友好摘要（不得与 `docs/openapi.yaml` 冲突；仅补充解释/示例/边界条件）
 2) **数据模型**：`src/main/resources/db/migration/**`（Flyway）> `docs/data-model.md`（说明与索引/约束口径）
 3) **系统约束/决策**：`docs/architecture.md`
 4) **验收与质量门槛**：`docs/quality-gates.md`
 5) **协作任务看板**：根目录 `TODO.md`
+
+## 1.1 契约基线口径（P1）
+- 任何接口/鉴权/错误码/状态码变更：必须先更新 `docs/openapi.yaml`（契约先行），再由 Backend 按契约实现并补测试。
+- Reviewer 验收优先看 `docs/openapi.yaml`：若实现与契约不一致，必须二选一修复（改实现或改契约），并在 `docs/quality-gates.md` 补可复检步骤。
+- 运行时导出仅用于“对齐检查”，不作为替代契约：导出文件建议落为 `docs/openapi.runtime.yaml`，避免覆盖 `docs/openapi.yaml`。
 
 ## 2. 什么时候必须更新哪些文档
 ### API/鉴权/错误码变更
@@ -41,4 +50,3 @@
 ## 4. Reviewer 验收口径（文档侧）
 - 若实现与文档冲突：必须二选一修复（改实现或改文档），并给出最小一致性路径。
 - 若缺少可重复验证：至少在 `docs/quality-gates.md` 给出命令/用例/回归点（不宣称已运行）。
-

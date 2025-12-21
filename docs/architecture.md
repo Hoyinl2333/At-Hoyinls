@@ -66,3 +66,4 @@
 3) 库存条件更新/乐观锁：课程范围内实现防超卖且易测
 4) 幂等通过唯一约束落库：最可验证、最少依赖的实现方式
 5) 报表先用 SQL 聚合：避免过早引入预聚合与消息队列
+6) OpenAPI 契约以 `docs/openapi.yaml` 为 SoT：契约先行；运行时 `/v3/api-docs.yaml` 仅用于对齐检查（可导出为 `docs/openapi.runtime.yaml` 对比）

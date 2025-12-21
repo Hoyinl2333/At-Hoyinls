@@ -56,6 +56,7 @@
 
 ## 文档入口
 - 架构与约束：[architecture.md](architecture.md)
+- OpenAPI 契约基线：[openapi.yaml](openapi.yaml)（SoT；运行时对齐：可导出为 `docs/openapi.runtime.yaml`）
 - API 契约：[api.md](api.md)
 - 数据模型：[data-model.md](data-model.md)
 - 质量门槛：[quality-gates.md](quality-gates.md)

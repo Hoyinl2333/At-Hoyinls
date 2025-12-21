@@ -5,6 +5,11 @@
 - Backend：契约稳定性、状态机与幂等落库字段
 - Reviewer：闭环覆盖与安全边界（Admin/Mock 接口）
 
+## 覆盖范围与权威来源（P1）
+- 权威契约（SoT）：`docs/openapi.yaml`
+- 运行时对齐（验证）：`/v3/api-docs.yaml`（可导出为 `docs/openapi.runtime.yaml` 做差异对比）
+- 本文件定位：人类友好摘要（不得与 `docs/openapi.yaml` 冲突；不重复列出所有字段）
+
 ## 基本约定
 - Base URL：`/api/v1`
 - 鉴权：`Authorization: Bearer <token>`

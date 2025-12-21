@@ -16,13 +16,48 @@
 - MySQL 可连：`nc -z 127.0.0.1 3306` 或 `mysql -h 127.0.0.1 -P 3306 -u hoe -phoe -e "SELECT 1;"`
 - MailHog UI 可打开：`http://localhost:8025`（默认；可在 `.env` 改 `MAIL_WEB_PORT`）
 - 文档明确：端口、环境变量（对齐 `docker-compose.yml` / `.env`）、默认账号（管理员）、演示步骤
-- 测试在 JDK 25+ 稳定：`pom.xml` 已为 surefire 固化 `-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading`（避免 Mockito/ByteBuddy 自附加失败）
+- 测试基线：Java 21（`pom.xml` 的 `java.version=21`）
+
+## MVP 回归点（Slice-1，5–10 条，必须可复检）
+说明：接口字段以 `docs/openapi.yaml` 为准；以下给最小可复制验证步骤（不要求真的运行）。
+
+1) 401 未登录口径一致
+- 行为：未登录访问 `GET /api/v1/me` 返回 401，且响应 envelope 为单层 `{code,message,traceId,data}`
+- 验证：`curl -i $BASE_URL/api/v1/me`
+
+2) 403 越权（所有权校验）
+- 行为：用户 B 不能访问用户 A 的订单/支付/发货资源，必须 403
+- 验证（示例）：拿到用户 A 的 `orderNo` 后，用用户 B 的 token 调用 `GET /api/v1/orders/{orderNo}`，期望 403
+
+3) 下单幂等键要求
+- 行为：`POST /api/v1/orders` 缺少 `Idempotency-Key` 必须 400（参数校验失败）
+- 验证：`curl -i -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{}' $BASE_URL/api/v1/orders`
+
+4) 下单幂等（同键同意图）
+- 行为：同一用户对同一业务意图重复提交同一 `Idempotency-Key`，第二次返回 200 且 `orderNo` 不变（不重复扣库存/不重复建单）
+- 验证：连续两次 `POST /api/v1/orders`（同 header），对比响应里的 `data.orderNo`
+
+5) 创建支付幂等（按订单）
+- 行为：`POST /api/v1/payments` 首次 201，重复调用返回 200 且 `paymentNo` 不变
+- 验证：连续两次对同一 `orderNo` 调用，比较 `data.paymentNo`
+
+6) mock-confirm 红线（授权 + 归属）
+- 行为：`POST /api/v1/payments/{paymentNo}/mock-confirm` 必须登录；仅 `ROLE_USER`；且必须所有权校验（用户 A 的 payment 不允许用户 B 确认）
+- 验证：用户 B 对用户 A 的 payment 调用 mock-confirm，期望 403
+
+7) 发货幂等（按订单）
+- 行为：`POST /api/v1/admin/orders/{orderNo}/ship` 首次 201；重复调用返回 200 且 shipment 不重复创建
+- 验证：用 admin token 连续两次调用，比较响应 `data.trackingNo`/`data.orderNo`
+
+8) 状态流转最小闭环
+- 行为：订单状态必须按 `CREATED -> PAID -> SHIPPED` 前进；非法跳转返回 409
+- 验证：对未支付订单调用发货，期望 409；支付确认后再发货，期望成功
 
 3) 鉴权与权限边界清晰
 - `/api/v1/admin/**` 必须 `ROLE_ADMIN`
 - `mock-confirm` 仅 dev profile 启用，生产必须禁用
 - 【红线】越权不可支付：用户 A 不能对用户 B 的 payment 调用 `mock-confirm`（必须 403）
-- HTTP 状态码口径：401/403/400/409/500 映射与响应 envelope 必须符合 `docs/api.md`
+- HTTP 状态码口径：401/403/400/409/500 映射与响应 envelope 必须符合 `docs/openapi.yaml`（SoT），并与 `docs/api.md` 摘要一致
 
 4) 数据一致性可验证
 - 库存不为负（并发下单测试或至少单测覆盖扣库存逻辑）

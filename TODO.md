@@ -4,58 +4,68 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/backend-foundation
-- NextRole: Architect
+- NextRole: Reviewer
 - LastUpdated: 2025-12-21
-- Verification (latest): Java 21.0.7；`./mvnw -DskipTests package`（OK）；`./mvnw test`（连续 2 次 OK）
+- ContractSoT: `docs/openapi.yaml`
+- Verification (latest):
+  - Java 21（基线，`pom.xml` 的 `java.version=21`）：`./mvnw test`（用户反馈：OK）
+  - Java 25.0.1（本机仅此 JDK）：`./mvnw test`（FAIL：Mockito/ByteBuddy attach；见 `target/surefire-reports`）
 
-## 本轮评审范围
-- backend PR（对比：`main..feat/backend-foundation`）
+## This Week
+- [ ] [Docs][P1] 契约先行：确认 `docs/openapi.yaml` 覆盖 MVP 闭环且无矛盾
+  - DoD：`docs/openapi.yaml` 覆盖 Auth/Catalog/Cart/Order/Payment/Shipment/Admin/Reporting 的最小字段；`docs/api.md` 不与其冲突
+  - Related docs：`docs/openapi.yaml`、`docs/api.md`、`docs/quality-gates.md`
 
-## P0（必须）
-- [x] 修复错误响应被二次封装为 “OK” 的契约破坏
-  - Evidence：`src/main/java/com/ho/hoecommerce/common/api/ApiResponseAdvice.java:15`、`src/main/java/com/ho/hoecommerce/common/api/ApiExceptionHandler.java:18`
-  - DoD：
-    - 所有异常响应只出现一层 `ApiResponse`（不再被 `ApiResponseAdvice` 再包一次）
-    - 参数校验失败时返回 `HTTP 400` + `code=BIZ_VALIDATION_FAILED`
-    - 未登录/越权时分别返回 `HTTP 401/403` + `code=AUTH_401_UNAUTHORIZED/AUTH_403_FORBIDDEN`
+- [ ] [Backend][P0] Slice-1：Catalog（顾客端浏览 + 管理端商品 CRUD）
+  - DoD：实现 `GET /api/v1/products`、`GET /api/v1/products/{id}`、`/api/v1/admin/products*`（按 `docs/openapi.yaml`）
+  - Tests：至少 1 条 WebMvcTest 覆盖匿名可查/管理员可写/非管理员 403
+  - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`（MVP 回归点）
 
-- [x] 确保 401/403 响应也有 traceId（含 `X-Trace-Id`）
-  - Evidence：`src/main/java/com/ho/hoecommerce/common/trace/TraceIdFilter.java:1`、`src/main/java/com/ho/hoecommerce/common/security/RestAuthenticationEntryPoint.java:21`
-  - DoD：
-    - 未登录访问 `GET /api/v1/me` 返回 `HTTP 401`，响应体 `traceId` 非空且响应头包含 `X-Trace-Id`
-    - 越权访问 `GET /api/v1/admin/**` 返回 `HTTP 403`，响应体 `traceId` 非空且响应头包含 `X-Trace-Id`
+- [ ] [Backend][P0] Slice-1：Cart（加购/改数/删/查）
+  - DoD：实现 `/api/v1/cart*`（按 `docs/openapi.yaml`），并满足 401 行为与 envelope 一致
+  - Tests：至少 1 条用例覆盖 401 与基本加购/查
+  - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`（MVP 回归点）
 
-- [x] 落地最小可重复的自动化验证（TDD 门槛）
-  - Evidence：`src/test/java/com/ho/hoecommerce/HoECommerceApplicationTests.java:6`
-  - DoD：
-    - 新增最小测试：Auth 注册/登录；`/api/v1/me` 的 401；`/api/v1/admin/**` 的 403；并断言响应 envelope 单层一致
-    - `./mvnw test` 在干净环境可运行（不依赖本机已安装 MySQL；可选 Testcontainers）
+- [ ] [Backend][P0] Slice-1：Order（从购物车下单 + 幂等 + 查询 + 取消）
+  - DoD：实现 `/api/v1/orders*`，`Idempotency-Key` 缺失 400；同键幂等返回 200/201 且 orderNo 不变
+  - Tests：覆盖幂等（同键）与非法取消/状态冲突 409
+  - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-- [x] 修复 `./mvnw test` 在 Java 25 下不可运行（Mockito/ByteBuddy attach 失败）
-  - Evidence：`src/test/java/com/ho/hoecommerce/HoECommerceApplicationTests.java:36`、`target/surefire-reports/TEST-com.ho.hoecommerce.HoECommerceApplicationTests.xml:156`
-  - DoD：
-    - 为 surefire 固化 `-Djdk.attach.allowAttachSelf=true`（必要时含 `-XX:+EnableDynamicAgentLoading`），保证 `./mvnw test` 在 Java 25+ 稳定可复现；
-    - 回归：本机连续跑 2 次 `./mvnw test` 均通过。
+- [ ] [Backend][P0] Slice-1：Payment（创建支付幂等 + mock-confirm 红线）
+  - DoD：实现 `/api/v1/payments*`，按订单幂等（201/200）；`mock-confirm` 必须登录 + 所有权校验 403
+  - Tests：覆盖“用户 B 不能确认用户 A payment”的 403（红线）
+  - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-## P1（建议）
-- [x] OpenAPI 契约落盘并作为跨端基线（当前为最小手工版本，导出脚本待在可运行环境复核）
-  - Evidence：`docs/openapi.yaml`、`scripts/export-openapi.sh:1`
-  - DoD：
-    - 提交 `docs/openapi.yaml` 作为契约基线（当前覆盖 auth 最小集）
-    - 后续在可运行环境执行 `scripts/export-openapi.sh` 复核/对齐（如有差异以 OpenAPI 为准）
+- [ ] [Backend][P0] Slice-1：Shipment（管理端发货幂等 + 用户查发货）
+  - DoD：实现 `POST /api/v1/admin/orders/{orderNo}/ship` 幂等（201/200）+ `GET /api/v1/shipments/{orderNo}` 所有权校验
+  - Tests：覆盖发货幂等与未支付发货 409
+  - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-- [x] 收窄匿名放行白名单，避免未来误开放
-  - Evidence：`src/main/java/com/ho/hoecommerce/config/SecurityConfig.java:31`
-  - DoD：不再使用 `/api/v1/auth/**` 前缀放行，改为仅放行 `register/login`（以及 swagger）；并有对应测试断言
+- [ ] [Backend][P1] Slice-1：Reporting（最小销售统计）
+  - DoD：实现 `GET /api/v1/admin/reports/sales`（按 `docs/openapi.yaml`），口径先以已支付/已发货为准（在实现时明确）
+  - Tests：至少 1 条 admin 403/200 的权限验证
+  - Related docs：`docs/openapi.yaml`
 
-- [x] 防止默认 JWT secret 被误用在非 dev 环境
-  - Evidence：`src/main/resources/application.yaml:44`
-  - DoD：非 dev 环境启动时若仍使用默认 secret 则 fail-fast 或强制要求外部注入（文档同步说明）
+- [ ] [Backend][P1] Slice-1：Outbox 邮件（发货后可见）
+  - DoD：订单发货后写 `email_outbox` 并由定时任务发送到 MailHog（可先保证单实例下不重复发送）
+  - Verify：`docker compose up -d` 后 MailHog UI 可看到邮件
+  - Related docs：`docs/architecture.md`、`docs/data-model.md`、`docs/quality-gates.md`
 
-- [x] 角色初始化策略收敛（Flyway 预置或并发冲突显式处理）
-  - Evidence：`src/main/java/com/ho/hoecommerce/auth/service/AuthService.java:59`、`src/main/java/com/ho/hoecommerce/auth/seed/DevSeedRunner.java:67`
-  - DoD：避免并发下创建 role 的唯一约束冲突导致注册失败；建议 Flyway seed role 或 catch 后重查
+## In Progress
+- (empty)
 
-- [ ] Outbox 发送避免“发送成功但事务回滚导致重复发送”
-  - Evidence：`src/main/java/com/ho/hoecommerce/notification/service/EmailOutboxProcessor.java:32`
-  - DoD：至少保证单实例下不会因事务回滚/重试导致重复邮件（可选：先落库状态变更再发送；或使用 after-commit）
+## Backlog
+- [ ] [Docs][P1] 运行时对齐：导出 `docs/openapi.runtime.yaml` 并与 `docs/openapi.yaml` 做差异检查（只作为提示，不覆盖契约）
+  - DoD：文档写清楚导出命令；Reviewer 能复检差异并给出处理方式（修代码或修契约）
+  - Related docs：`docs/doc-update-policy.md`、`scripts/export-openapi.sh`
+
+- [ ] [Backend][P1] Outbox 防重复发送（事务回滚/重试场景）
+  - DoD：至少单实例下不会因事务回滚/重试导致重复邮件（可选：after-commit；或“先标记发送中再发送”）
+  - Related docs：`docs/architecture.md`、`docs/data-model.md`
+
+## Done
+- [x] [Docs][P1] 契约基线策略固化（契约先行 + 运行时对齐）
+  - Evidence：`docs/doc-update-policy.md`、`docs/architecture.md`、`docs/index.md`
+- [x] [Docs][P0] API 统一响应 + 状态码 + 幂等/红线口径落盘
+  - Evidence：`docs/api.md`、`docs/data-model.md`、`docs/quality-gates.md`
+
