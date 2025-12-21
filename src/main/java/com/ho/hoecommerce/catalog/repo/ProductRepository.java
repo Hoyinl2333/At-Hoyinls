@@ -1,0 +1,22 @@
+package com.ho.hoecommerce.catalog.repo;
+
+import com.ho.hoecommerce.catalog.entity.ProductEntity;
+import com.ho.hoecommerce.catalog.model.ProductStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
+    Page<ProductEntity> findByStatus(ProductStatus status, Pageable pageable);
+
+    Page<ProductEntity> findByStatusAndNameContainingIgnoreCase(ProductStatus status, String name, Pageable pageable);
+
+    Page<ProductEntity> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
+    @Modifying
+    @Query("update ProductEntity p set p.stock = p.stock - :qty where p.id = :id and p.stock >= :qty")
+    int decreaseStock(@Param("id") long id, @Param("qty") int qty);
+}

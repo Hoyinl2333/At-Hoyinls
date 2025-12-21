@@ -5,6 +5,11 @@
 - Backend：契约稳定性、状态机与幂等落库字段
 - Reviewer：闭环覆盖与安全边界（Admin/Mock 接口）
 
+## 覆盖范围与权威来源（P1）
+- 权威契约（SoT）：`docs/openapi.yaml`
+- 运行时对齐（验证）：`/v3/api-docs.yaml`（可导出为 `docs/openapi.runtime.yaml` 做差异对比）
+- 本文件定位：人类友好摘要（不得与 `docs/openapi.yaml` 冲突；不重复列出所有字段）
+
 ## 基本约定
 - Base URL：`/api/v1`
 - 鉴权：`Authorization: Bearer <token>`
@@ -30,6 +35,7 @@
 - `401 Unauthorized`：未登录/Token 无效或过期
 - `403 Forbidden`：无权限；或所有权校验失败（访问不属于自己的资源）
 - `409 Conflict`：业务冲突（库存不足、订单状态不允许操作、幂等语义冲突）
+- `404 Not Found`：资源不存在（按接口定义）
 - `500 Internal Server Error`：未预期异常（返回 `SYS_INTERNAL_ERROR` + traceId）
 
 ## 状态枚举
@@ -42,6 +48,7 @@
 - `AUTH_401_UNAUTHORIZED`：未登录/Token 无效
 - `AUTH_403_FORBIDDEN`：无权限/越权访问/所有权校验失败
 - `BIZ_VALIDATION_FAILED`：请求参数不合法（400）
+- `BIZ_NOT_FOUND`：资源不存在（404）
 - `BIZ_STOCK_NOT_ENOUGH`：库存不足（409）
 - `BIZ_ORDER_STATE_INVALID`：订单状态不允许该操作（409）
 - `BIZ_IDEMPOTENCY_CONFLICT`：幂等意图冲突（409，可选严格模式）
@@ -59,7 +66,6 @@
 - `POST /auth/login`（匿名，200）
   - req：`{ "email": "...", "password": "..." }`
   - data：`{ "accessToken": "...", "expiresIn": 3600, "roles": ["ROLE_USER"] }`
-- `POST /auth/logout`（User/Admin，200）
 - `GET /me`（User/Admin，200）
 
 ### Catalog（匿名）
@@ -95,6 +101,7 @@
 
 #### 模拟支付确认（dev-only，P0 红线）
 - `POST /payments/{paymentNo}/mock-confirm`（200，仅 dev profile）
+  - dev-only 策略：仅在 dev profile 暴露；非 dev 环境建议直接不注册路由（404）
   - 鉴权：必须登录
   - 角色限制：仅 `ROLE_USER`（不允许匿名；不允许 Admin 代付以避免越权口径混乱）
   - 所有权校验：`paymentNo` 对应订单必须属于当前用户；否则 403
@@ -118,3 +125,4 @@
     - 若订单不在 `PAID`：409（`BIZ_ORDER_STATE_INVALID`）
 - 报表：
   - `GET /admin/reports/sales`（200）query：`from,to,groupBy=day,topN=10`
+    - 口径：仅统计订单状态为 `PAID/SHIPPED/COMPLETED`；按 `paid_at` 分组；`from/to` 为 Asia/Shanghai 的日期闭区间

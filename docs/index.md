@@ -6,7 +6,7 @@
 - Reviewer：先看 [quality-gates.md](quality-gates.md)（P0/P1 门槛与验收步骤），再用本页跑 MVP 与启动步骤
 
 补充材料（本仓库已存在）：
-- [开发工作流建议](my_docs/workflow.md)
+- [开发工作流建议](workflow.md)
 - [Prompt 工程化参考](my_docs/prompt_engineering.md)
 
 ## MVP（最小可演示闭环）
@@ -28,7 +28,7 @@
 
 ### 推荐环境变量（示例）
 - `SPRING_PROFILES_ACTIVE=dev`
-- `JWT_SECRET=change-me`
+- `JWT_SECRET=change-me`（仅 dev 可省略；非 dev 必须外部注入）
 - `MYSQL_HOST=localhost` / `MYSQL_PORT=3306` / `MYSQL_DB=hoe` / `MYSQL_USER=hoe` / `MYSQL_PASSWORD=hoe` / `MYSQL_ROOT_PASSWORD=hoe_root`
 - 邮件（MailHog）：
   - `MAIL_HOST=localhost`
@@ -56,6 +56,7 @@
 
 ## 文档入口
 - 架构与约束：[architecture.md](architecture.md)
+- OpenAPI 契约基线：[openapi.yaml](openapi.yaml)（SoT；运行时对齐：可导出为 `docs/openapi.runtime.yaml`）
 - API 契约：[api.md](api.md)
 - 数据模型：[data-model.md](data-model.md)
 - 质量门槛：[quality-gates.md](quality-gates.md)
