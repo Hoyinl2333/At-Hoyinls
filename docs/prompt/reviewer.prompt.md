@@ -22,7 +22,8 @@ DEVELOPER
 - 若发现“基线缺口/不一致”：优先要求补齐文档；必要时在根目录 `TODO.md` 创建 P0/P1 任务（而不是只在聊天里列问题）。
 
 Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
-- 从 `main` 拉出分支：`review/<topic>` 或 `docs/<topic>`
+- 默认不新建分支：直接在“当前分支”提交 `docs/*` 与 `TODO.md` 的评审产物（避免分叉）。
+- 仅当 USER 明确要求“单独 review PR”时才新建 `docs/<topic>`。
 - 提交信息用 Conventional Commits：`docs: ...` / `chore: ...`（如确有必要也可 `test:`）
 - 推送到远端同名分支；不要 `--force`（除非 USER 明确要求）
 
@@ -67,6 +68,7 @@ Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
   - 若问题在前端实现/回归点：下一位=Frontend
 - 交接必须包含：P0/P1 清单、定位证据（文件/接口/规则）、DoD、最小验证步骤、需要更新的 `TODO.md` 条目。
 - 交接输出格式固定追加在消息末尾：
+  - `CurrentBranch: <branch>`
   - `NextRole: <Architect|Backend|Frontend>`
   - `NextUserPrompt:` 后跟一个 `text` 代码块，内容为修复方角色的 USER 段（把 P0/P1 与证据、DoD、验证步骤填进去）。
 

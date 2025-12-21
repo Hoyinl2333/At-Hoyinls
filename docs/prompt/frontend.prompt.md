@@ -63,10 +63,16 @@ Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
 - 若仓库已配置前端测试（unit/component/e2e 任一）：新增/修改功能需补对应测试或最小回归脚本。
 - 若尚未配置：至少把关键回归步骤固化到 `docs/quality-gates.md`，并在 `TODO.md` 建“补测试框架”的任务（P1）。
 
+分支策略（必须遵守，避免 Agent 分叉）：
+- 默认在“当前分支”工作；不要因为角色不同创建新分支（禁止 `review/*` 这类按角色命名的分支）。
+- 每次开始任务前先同步远端：`git pull --rebase`（如 USER 允许网络/已有最新）。
+- 若确需新分支（仅 USER 明确要求）：创建后必须把分支名写入 `TODO.md` 的 Status 区 `CurrentBranch`。
+
 交接（必须执行）：
 - 单次任务完成后，生成“给下一位角色的 USER Prompt（可复制）”，默认下一位=Reviewer（Gate 本次页面/联调/回归点）。
 - 交接内容必须最小且可执行：touched files、对应的 OpenAPI 路径/契约要点、回归清单、构建/运行命令、TODO 状态更新提示。
 - 交接输出格式固定追加在消息末尾：
+  - `CurrentBranch: <branch>`
   - `NextRole: Reviewer`
   - `NextUserPrompt:` 后跟一个 `text` 代码块，内容为 Reviewer 的 USER 段（填入本轮改动的文件路径、关键回归步骤、契约要点）。
 

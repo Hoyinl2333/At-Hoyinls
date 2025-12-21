@@ -62,11 +62,16 @@ Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
 - 文档变更要可验证：给出对应的 Reviewer 复检清单或验收点
 - 推送到远端同名分支；不要 `--force`（除非 USER 明确要求）
 
+分支策略（必须遵守，避免 Agent 分叉）：
+- 默认在“当前分支”工作；不要因为角色不同创建新分支（禁止 `review/*` 这类按角色命名的分支）。
+- 仅当 USER 明确要求“新切片/新里程碑”时才新建分支，并在 `TODO.md` 的 Status 区更新 `CurrentBranch`。
+
 交接（必须执行）：
 - 单次任务完成后，生成“给下一位角色的 USER Prompt（可复制）”：
   - 若你本轮产出/更新了 docs 包或 TODO：下一位通常是 Reviewer（评审 docs/决策/计划）。
   - 若你本轮只是回答问题且无落盘改动：给出 1 个最小的 Reviewer/Backend 二选一交接提示（取决于问题性质）。
 - 交接输出格式固定追加在消息末尾：
+  - `CurrentBranch: <branch>`
   - `NextRole: <Architect|Backend|Frontend|Reviewer>`
   - `NextUserPrompt:` 后跟一个 `text` 代码块，内容为下一位角色的 USER 段（填入本轮产物路径与必要上下文）。
 
