@@ -1,46 +1,45 @@
 # Next Handoff（由 Agent 覆盖更新）
 
 CurrentBranch: feat/backend-foundation
-NextRole: Architect
-GeneratedAt: 2025-12-21T19:24:19+0800
+NextRole: Backend
+GeneratedAt: 2025-12-22T00:47:29+08:00
 
 ## Next USER Prompt
 ```text
-<allow_assumptions>
-true
-</allow_assumptions>
+<allow_assumptions>true</allow_assumptions>
 
-目标：在合入 main 前，由 Architect 对 Slice-1（backend foundation）做一次“设计口径复核 + 后续切片准备”，确保 Backend/Frontend 按 docs 开发不返工。
+目标：进入实现阶段（Slice-1 先跑通完整流程再细化），Backend 直接按 SoT 开发避免返工。
 
-已完成的 Reviewer Gate（证据）
-1) 测试稳定性
-- JDK25：`java -version` 显示 25.0.1；`./mvnw -DskipTests package` 成功；`./mvnw test` 连续 2 次成功
-- Java21 基线：本机 GraalVM 21.0.7 下 `JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw test` 成功
-- 冷缓存（Codex CLI/CI 场景）：`HOME=$(mktemp -d) ./mvnw -DskipTests package` + `HOME=$(mktemp -d) ./mvnw test` 成功（需要网络批准）
-- 相关说明已落盘：`docs/workflow.md`（冷缓存需要网络；test 可能触发 attach 权限批准）
+事实来源（强制）
+- 契约 SoT：docs/openapi.yaml（任何字段/路径/状态码变更先改这里）
+- 摘要（可选）：docs/api.md（不得与 SoT 冲突）
+- 回归点：docs/quality-gates.md 的 “MVP 回归点（Slice-1）”
+- 看板：TODO.md（This Week 的任务粒度与 DoD）
 
-2) /api/v1/admin/orders 已补齐并有测试
-- 实现：`src/main/java/com/ho/hoecommerce/admin/api/AdminOrderController.java` + `src/main/java/com/ho/hoecommerce/admin/service/AdminOrderService.java`
-- 契约：`docs/openapi.yaml` 已包含 `GET /api/v1/admin/orders`
-- 测试：`src/test/java/com/ho/hoecommerce/admin/AdminOrderControllerTest.java` 覆盖非 admin 403（`AUTH_403_FORBIDDEN`）与 admin 200（`OK`）
+Slice-1 边界与依赖顺序（按 docs/architecture.md）
+1) Catalog：顾客端商品分页/详情；管理端商品 CRUD
+2) Cart：加购/改数/删/查
+3) Order：从购物车下单（Idempotency-Key 必填）+ 我的订单列表/详情 + 取消
+4) Payment：创建支付按订单幂等（201/200）+ mock-confirm（dev-only + 红线）
+5) Shipment：后台发货按订单幂等（201/200）+ 用户查发货（所有权校验）
+6) Outbox：发货后写 email_outbox + 定时发到 MailHog（不新增对外 API）
+7) Reporting：销售统计（口径见 docs/openapi.yaml：PAID/SHIPPED/COMPLETED；按 paid_at；Asia/Shanghai 日期闭区间）
 
-你需要做的（Architect 复核点）
-P0（必须）
-1) 契约 SoT 仍统一：`docs/openapi.yaml` 为唯一 SoT；`docs/api.md` 仅摘要不冲突；`docs/quality-gates.md` 的回归点/红线与 SoT 一致
-2) 鉴权/红线口径确认：
-   - `/api/v1/admin/**` 必须 `ROLE_ADMIN`
-   - `mock-confirm` 仅 dev profile 启用，且必须所有权校验（越权 403）
-3) TODO 看板可执行：`TODO.md` 中已将 Slice-1 后端条目全部勾选并附 Evidence；确认下一阶段（前端/联调/演示）拆解是否需要新增条目
+必须满足的回归点（对照 docs/quality-gates.md / MVP 回归点 Slice-1）
+- 401：未登录 GET /api/v1/me 返回 401 且响应 envelope 单层一致
+- 403：所有权校验（用户 B 不能读用户 A 的 order/payment/shipment）
+- 400：POST /api/v1/orders 缺 Idempotency-Key 必须 400
+- 幂等：POST /api/v1/orders 同键同意图 201/200 且 orderNo 不变
+- 幂等：POST /api/v1/payments 首次 201，重复 200 且 paymentNo 不变
+- 红线：mock-confirm 必须登录 + 仅 ROLE_USER + 所有权校验；越权必须 403；非 dev 环境建议 404
+- 幂等：POST /api/v1/admin/orders/{orderNo}/ship 首次 201，重复 200
+- 状态机：未支付发货必须 409；支付确认后发货成功
 
-P1（建议）
-4) Mockito “self-attaching inline-mock-maker” 的 warning 是否需要进一步收敛（当前已不影响 JDK21/JDK25 测试通过；若要彻底消除，需评估 Mockito 配置/依赖策略，避免未来 JDK 变化导致抖动）
-5) 运行时对齐：是否推进 `scripts/export-openapi.sh` 的 CI/本地对齐流程（TODO.md Backlog 已有条目）
+验证
+- ./mvnw test（在 Codex CLI/sandbox 下可能需要一次批准权限，见 docs/workflow.md）
+- 可选联调：docker compose up -d；SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run；按回归点用 curl/前端联调复检
 
-最小验证（你复核时可复跑）
-- `./mvnw -DskipTests package`
-- `./mvnw test`
-- `HOME=$(mktemp -d) ./mvnw -DskipTests package`（需要网络批准）
-
-合入建议
-- 若你确认 P0 无口径冲突，即可允许该分支合入 main；后续转 Frontend 按 SoT 联调并按 `docs/quality-gates.md` 做回归点固化。
+协作要求
+- 每完成一个 This Week 任务：更新 TODO.md（勾选 + 证据：测试类/关键文件/可复检命令）
+- 若发现契约需要调整：先改 docs/openapi.yaml，再同步 docs/api.md 与 docs/quality-gates.md（最小改动集）
 ```
