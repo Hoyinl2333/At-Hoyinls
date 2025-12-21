@@ -6,8 +6,9 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
+public interface OrderRepository extends JpaRepository<OrderEntity, Long>, JpaSpecificationExecutor<OrderEntity> {
     Optional<OrderEntity> findByUserIdAndIdempotencyKey(long userId, String idempotencyKey);
 
     Optional<OrderEntity> findByIdempotencyKey(String idempotencyKey);
@@ -18,4 +19,3 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
 
     Page<OrderEntity> findByUserIdAndStatus(long userId, OrderStatus status, Pageable pageable);
 }
-
