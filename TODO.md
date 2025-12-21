@@ -32,9 +32,10 @@
   - Evidence：`src/main/java/com/ho/hoecommerce/cart/api/CartController.java`、`src/test/java/com/ho/hoecommerce/cart/CartControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`（MVP 回归点）
 
-- [ ] [Backend][P0] Slice-1：Order（从购物车下单 + 幂等 + 查询 + 取消）
+- [x] [Backend][P0] Slice-1：Order（从购物车下单 + 幂等 + 查询 + 取消）
   - DoD：实现 `/api/v1/orders*`，`Idempotency-Key` 缺失 400；同键幂等返回 200/201 且 orderNo 不变
   - Tests：覆盖幂等（同键）与非法取消/状态冲突 409
+  - Evidence：`src/main/java/com/ho/hoecommerce/order/api/OrderController.java`、`src/main/java/com/ho/hoecommerce/order/service/OrderService.java`、`src/test/java/com/ho/hoecommerce/order/OrderControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
 - [ ] [Backend][P0] Slice-1：Payment（创建支付幂等 + mock-confirm 红线）
