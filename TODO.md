@@ -4,7 +4,7 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/backend-foundation
-- NextRole: Reviewer
+- NextRole: Architect
 - LastUpdated: 2025-12-21
 - ContractSoT: `docs/openapi.yaml`
 - Verification (latest):
@@ -13,6 +13,7 @@
     - `./mvnw -DskipTests package`
     - `./mvnw test`
     - `./mvnw test`（二次确认无波动；建议干净环境/CI 复检）
+  - 备注（非 gate）：本次 Reviewer 环境为 Java 25.0.1，`./mvnw test` 失败（Mockito inline ByteBuddy attach；见 `target/surefire-reports`）
 
 ## This Week
 - [ ] [Docs][P1] 契约先行：确认 `docs/openapi.yaml` 覆盖 MVP 闭环且无矛盾
