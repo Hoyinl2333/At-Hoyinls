@@ -4,9 +4,9 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/backend-foundation
-- NextRole: Reviewer
+- NextRole: Backend
 - LastUpdated: 2025-12-21
-- Verification (latest): `./mvnw test`
+- Verification (latest): 未运行（本轮为静态评审）
 
 ## 本轮评审范围
 - backend PR（对比：`main..feat/backend-foundation`）
@@ -18,6 +18,12 @@
     - 所有异常响应只出现一层 `ApiResponse`（不再被 `ApiResponseAdvice` 再包一次）
     - 参数校验失败时返回 `HTTP 400` + `code=BIZ_VALIDATION_FAILED`
     - 未登录/越权时分别返回 `HTTP 401/403` + `code=AUTH_401_UNAUTHORIZED/AUTH_403_FORBIDDEN`
+
+- [ ] 确保 401/403 响应也有 traceId（含 `X-Trace-Id`）
+  - Evidence：`src/main/java/com/ho/hoecommerce/common/trace/TraceIdFilter.java:1`、`src/main/java/com/ho/hoecommerce/common/security/RestAuthenticationEntryPoint.java:21`
+  - DoD：
+    - 未登录访问 `GET /api/v1/me` 返回 `HTTP 401`，响应体 `traceId` 非空且响应头包含 `X-Trace-Id`
+    - 越权访问 `GET /api/v1/admin/**` 返回 `HTTP 403`，响应体 `traceId` 非空且响应头包含 `X-Trace-Id`
 
 - [ ] 落地最小可重复的自动化验证（TDD 门槛）
   - Evidence：`src/test/java/com/ho/hoecommerce/HoECommerceApplicationTests.java:6`
@@ -44,3 +50,6 @@
   - Evidence：`src/main/java/com/ho/hoecommerce/auth/service/AuthService.java:59`、`src/main/java/com/ho/hoecommerce/auth/seed/DevSeedRunner.java:67`
   - DoD：避免并发下创建 role 的唯一约束冲突导致注册失败；建议 Flyway seed role 或 catch 后重查
 
+- [ ] Outbox 发送避免“发送成功但事务回滚导致重复发送”
+  - Evidence：`src/main/java/com/ho/hoecommerce/notification/service/EmailOutboxProcessor.java:32`
+  - DoD：至少保证单实例下不会因事务回滚/重试导致重复邮件（可选：先落库状态变更再发送；或使用 after-commit）
