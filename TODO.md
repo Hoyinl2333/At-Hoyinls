@@ -16,7 +16,7 @@
   - 备注（非 gate）：本次 Reviewer 环境为 Java 25.0.1，`./mvnw test` 失败（Mockito inline ByteBuddy attach；见 `target/surefire-reports`）
 
 ## This Week
-- [ ] [Docs][P1] 契约先行：确认 `docs/openapi.yaml` 覆盖 MVP 闭环且无矛盾
+- [x] [Docs][P1] 契约先行：确认 `docs/openapi.yaml` 覆盖 MVP 闭环且无矛盾
   - DoD：`docs/openapi.yaml` 覆盖 Auth/Catalog/Cart/Order/Payment/Shipment/Admin/Reporting 的最小字段；`docs/api.md` 不与其冲突
   - Related docs：`docs/openapi.yaml`、`docs/api.md`、`docs/quality-gates.md`
 
