@@ -48,6 +48,7 @@
 - `AUTH_401_UNAUTHORIZED`：未登录/Token 无效
 - `AUTH_403_FORBIDDEN`：无权限/越权访问/所有权校验失败
 - `BIZ_VALIDATION_FAILED`：请求参数不合法（400）
+- `BIZ_NOT_FOUND`：资源不存在（404）
 - `BIZ_STOCK_NOT_ENOUGH`：库存不足（409）
 - `BIZ_ORDER_STATE_INVALID`：订单状态不允许该操作（409）
 - `BIZ_IDEMPOTENCY_CONFLICT`：幂等意图冲突（409，可选严格模式）
