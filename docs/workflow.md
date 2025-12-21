@@ -33,6 +33,9 @@
 - `HOME=$(mktemp -d) ./mvnw -DskipTests package`
   - 预期：拒绝网络 → 下载失败；批准网络 → 构建成功
 
+补充：测试阶段的权限批准（Mockito/ByteBuddy attach）
+- `./mvnw test` 可能触发 JVM agent attach（Mockito inline mock maker）；在 Codex CLI 的 sandbox 下如果出现权限弹窗，需要批准，否则可能报 `AttachNotSupportedException`（非项目代码问题）。
+
 CI 建议：
 - 开启 `~/.m2`（以及 `~/.m2/wrapper/dists`）缓存，或确保 Runner 具备外网访问权限。
 

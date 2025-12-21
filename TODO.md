@@ -13,7 +13,7 @@
     - `./mvnw -DskipTests package`
     - `./mvnw test`
     - `./mvnw test`（二次确认无波动；建议干净环境/CI 复检）
-  - 备注（非 gate）：本次 Reviewer 环境为 Java 25.0.1，`./mvnw test` 失败（Mockito inline ByteBuddy attach；见 `target/surefire-reports`）
+  - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限（见 `docs/workflow.md`）
 
 ## This Week
 - [x] [Docs][P1] 契约先行：确认 `docs/openapi.yaml` 覆盖 MVP 闭环且无矛盾

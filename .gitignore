@@ -35,5 +35,7 @@ build/
 # Local env (compose/app)
 .env
 
+.jdk/
+
 ### MY_DOCS ###
 docs/my_docs
