@@ -40,6 +40,12 @@
   - `docs/quality-gates.md`（必须可验证：测试/最小复现步骤）
   - 视影响更新 `docs/api.md` / `docs/openapi.yaml` / `docs/data-model.md`
 
+### 前端 UI/交互规范变更（减少“AI 感”）
+- 触发：新增/修改页面布局、主要交互模式、文案风格、全局组件使用约定
+- 必须更新：
+  - `docs/ui-guidelines.md`
+  - `docs/quality-gates.md`（补充对应页面/流程的回归点）
+
 ## 3. 更新方式（最小化原则）
 - 文档只写“对齐实现必须的信息”：规则、契约、验收；避免堆无关背景。
 - `docs/api.md` 只作为摘要：不要写与 OpenAPI/Swagger 冲突的字段或状态码。
