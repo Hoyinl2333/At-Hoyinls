@@ -4,9 +4,9 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/backend-foundation
-- NextRole: Reviewer
+- NextRole: Architect
 - LastUpdated: 2025-12-21
-- Verification (latest): Java 25.0.1；`./mvnw -DskipTests package`（OK）；`./mvnw test`（连续 2 次 OK）
+- Verification (latest): Java 21.0.7；`./mvnw -DskipTests package`（OK）；`./mvnw test`（连续 2 次 OK）
 
 ## 本轮评审范围
 - backend PR（对比：`main..feat/backend-foundation`）
