@@ -38,9 +38,10 @@
   - Evidence：`src/main/java/com/ho/hoecommerce/order/api/OrderController.java`、`src/main/java/com/ho/hoecommerce/order/service/OrderService.java`、`src/test/java/com/ho/hoecommerce/order/OrderControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-- [ ] [Backend][P0] Slice-1：Payment（创建支付幂等 + mock-confirm 红线）
+- [x] [Backend][P0] Slice-1：Payment（创建支付幂等 + mock-confirm 红线）
   - DoD：实现 `/api/v1/payments*`，按订单幂等（201/200）；`mock-confirm` 必须登录 + 所有权校验 403
   - Tests：覆盖“用户 B 不能确认用户 A payment”的 403（红线）
+  - Evidence：`src/main/java/com/ho/hoecommerce/payment/api/PaymentController.java`、`src/main/java/com/ho/hoecommerce/payment/api/PaymentMockController.java`、`src/test/java/com/ho/hoecommerce/payment/PaymentMockControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
 - [ ] [Backend][P0] Slice-1：Shipment（管理端发货幂等 + 用户查发货）
