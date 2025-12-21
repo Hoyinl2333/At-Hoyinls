@@ -50,10 +50,11 @@
   - Evidence：`src/main/java/com/ho/hoecommerce/admin/api/AdminShipmentController.java`、`src/main/java/com/ho/hoecommerce/shipment/service/ShipmentService.java`、`src/test/java/com/ho/hoecommerce/shipment/AdminShipmentControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-- [ ] [Backend][P1] Slice-1：Reporting（最小销售统计）
+- [x] [Backend][P1] Slice-1：Reporting（最小销售统计）
   - DoD：实现 `GET /api/v1/admin/reports/sales`（按 `docs/openapi.yaml`），口径：订单状态 `PAID/SHIPPED/COMPLETED`，按 `paid_at` + Asia/Shanghai 日期闭区间聚合
   - Tests：至少 1 条 admin 403/200 的权限验证
   - Related docs：`docs/openapi.yaml`
+  - Evidence：`src/main/java/com/ho/hoecommerce/admin/api/AdminReportingController.java`、`src/main/java/com/ho/hoecommerce/reporting/service/SalesReportService.java`、`src/test/java/com/ho/hoecommerce/reporting/AdminReportingControllerTest.java`
 
 - [x] [Backend][P1] Slice-1：Outbox 邮件（发货后可见）
   - DoD：订单发货后写 `email_outbox` 并由定时任务发送到 MailHog（不新增对外 API；可先保证单实例下不重复发送）
