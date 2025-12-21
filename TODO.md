@@ -20,9 +20,10 @@
   - DoD：`docs/openapi.yaml` 覆盖 Auth/Catalog/Cart/Order/Payment/Shipment/Admin/Reporting 的最小字段；`docs/api.md` 不与其冲突
   - Related docs：`docs/openapi.yaml`、`docs/api.md`、`docs/quality-gates.md`
 
-- [ ] [Backend][P0] Slice-1：Catalog（顾客端浏览 + 管理端商品 CRUD）
+- [x] [Backend][P0] Slice-1：Catalog（顾客端浏览 + 管理端商品 CRUD）
   - DoD：实现 `GET /api/v1/products`、`GET /api/v1/products/{id}`、`/api/v1/admin/products*`（按 `docs/openapi.yaml`）
   - Tests：至少 1 条 WebMvcTest 覆盖匿名可查/管理员可写/非管理员 403
+  - Evidence：`src/main/java/com/ho/hoecommerce/catalog/api/CatalogController.java`、`src/main/java/com/ho/hoecommerce/admin/api/AdminProductController.java`、`src/test/java/com/ho/hoecommerce/catalog/CatalogControllerTest.java`、`src/test/java/com/ho/hoecommerce/admin/AdminProductControllerTest.java`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`（MVP 回归点）
 
 - [ ] [Backend][P0] Slice-1：Cart（加购/改数/删/查）
