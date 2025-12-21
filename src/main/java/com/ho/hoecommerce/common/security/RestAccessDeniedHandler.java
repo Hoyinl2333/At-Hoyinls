@@ -8,6 +8,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.UUID;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -27,11 +28,19 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
             HttpServletResponse response,
             AccessDeniedException accessDeniedException
     ) throws IOException, ServletException {
-        String traceId = TraceIdContext.currentTraceIdOrNull();
+        String traceId = ensureTraceId(response);
         ApiResponse<Void> body = ApiResponse.error(traceId, ErrorCode.AUTH_403_FORBIDDEN, "forbidden");
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         objectMapper.writeValue(response.getWriter(), body);
     }
-}
 
+    private static String ensureTraceId(HttpServletResponse response) {
+        String traceId = TraceIdContext.currentTraceIdOrNull();
+        if (traceId == null || traceId.isBlank()) {
+            traceId = UUID.randomUUID().toString().replace("-", "");
+        }
+        response.setHeader(TraceIdContext.HEADER, traceId);
+        return traceId;
+    }
+}

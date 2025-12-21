@@ -17,7 +17,7 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
         if (containingClass.getName().startsWith("org.springdoc")) {
             return false;
         }
-        return !ApiResponse.class.isAssignableFrom(returnType.getParameterType());
+        return true;
     }
 
     @Override
@@ -29,6 +29,9 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
             ServerHttpRequest request,
             ServerHttpResponse response
     ) {
+        if (body instanceof ApiResponse<?>) {
+            return body;
+        }
         String traceId = TraceIdContext.currentTraceIdOrNull();
         return ApiResponse.ok(traceId, body);
     }
