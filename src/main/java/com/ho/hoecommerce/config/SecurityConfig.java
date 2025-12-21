@@ -74,7 +74,7 @@ public class SecurityConfig {
         return converter;
     }
 
-    private static Collection<? extends GrantedAuthority> extractRoles(Jwt jwt) {
+    private static Collection<GrantedAuthority> extractRoles(Jwt jwt) {
         Object rolesClaim = jwt.getClaims().get("roles");
         if (rolesClaim instanceof List<?> list) {
             return list.stream()
