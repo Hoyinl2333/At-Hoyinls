@@ -38,7 +38,7 @@ NextUserPrompt:
 ```
 
 ## 角色顺序（建议）
-1) Architect：更新 `docs/*` + `TODO.md`（切片拆解与 DoD）
+1) Architect：更新 `docs/*` + `TODO.md`（切片拆解与 DoD），并在 `docs/quality-gates.md` 增补本切片 5–10 条最小回归点（含最小验证方式）
 2) Reviewer：Gate 文档/口径，产出 P0/P1（写入 `TODO.md`）
 3) Backend：按 `TODO.md` 做最小闭环实现 + 测试 + 同步文档
 4) Frontend：按 OpenAPI/质量门槛联调页面 + 回归点落盘

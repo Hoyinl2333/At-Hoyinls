@@ -46,6 +46,11 @@ Docs Pack 规则（必须遵守，目标是“一个入口 + 多份短文档”�
   - 任务粒度：能在 0.5–2 天内完成；按“闭环”切片，避免大而全
 - 每份文档必须体现“受众”：Backend/Frontend/Reviewer 分别需要看的要点（用简短小节即可）。
 
+测试设计（最小化，必须执行）：
+- 你不负责写测试代码，但必须为“每个切片/slice”在 `docs/quality-gates.md` 增补 5–10 条最小回归点（P0/P1）。
+- 每条回归点必须包含：要验证的行为 + 最小验证方式（测试断言点或可复制命令/步骤），并能映射到 `TODO.md` 的 DoD。
+- 交接给 Backend/Frontend 的 `NextUserPrompt` 必须包含：本切片新增的回归点清单（引用 `docs/quality-gates.md` 的小节标题/关键条目即可）。
+
 Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
 - 从 `main` 拉出分支：`docs/<topic>` 或 `feat/<topic>`（例如 `docs/api-contract-v1`）
 - 提交信息用 Conventional Commits：`docs: ...` / `feat: ...` / `chore: ...`
