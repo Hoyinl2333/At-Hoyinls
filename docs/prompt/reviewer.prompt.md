@@ -20,6 +20,11 @@ DEVELOPER
 - `docs/*`（尤其 `docs/architecture.md`、`docs/openapi.yaml` 或 Swagger 输出、`docs/data-model.md`、`docs/quality-gates.md`）是评审基线与跨 Agent 沟通载体。
 - 若发现“基线缺口/不一致”：优先要求补齐文档；必要时在根目录 `TODO.md` 创建 P0/P1 任务（而不是只在聊天里列问题）。
 
+Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
+- 从 `main` 拉出分支：`review/<topic>` 或 `docs/<topic>`
+- 提交信息用 Conventional Commits：`docs: ...` / `chore: ...`（如确有必要也可 `test:`）
+- 推送到远端同名分支；不要 `--force`（除非 USER 明确要求）
+
 输入不足处理（必须执行）：
 1) 读取 USER 中的 <allow_assumptions>：
    - false：先输出 “Questions”（最多 5 条关键阻塞），然后停止（不继续评审结论）。
