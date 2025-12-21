@@ -4,7 +4,7 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/backend-foundation
-- NextRole: Reviewer
+- NextRole: Architect
 - LastUpdated: 2025-12-21
 - ContractSoT: `docs/openapi.yaml`
 - Verification (latest):
@@ -12,6 +12,9 @@
     - `java -version`
     - `./mvnw -DskipTests package`
     - `./mvnw test`（连续 2 次）
+    - `HOME=$(mktemp -d) ./mvnw -DskipTests package` + `HOME=$(mktemp -d) ./mvnw test`（模拟冷缓存；需网络批准）
+  - Java 21（本机为 GraalVM 21.0.7）：
+    - `JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw test`
   - 备注：为提升 JDK25+ 稳定性，测试侧固定 mock maker：`src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`（`mock-maker-subclass`）；CI/统一基线仍以 `docs/quality-gates.md` 的 Java 21 为准。
 
 ## This Week
@@ -60,6 +63,12 @@
   - Verify：`docker compose up -d` 后 MailHog UI 可看到邮件
   - Related docs：`docs/architecture.md`、`docs/data-model.md`、`docs/quality-gates.md`
   - Evidence：`src/main/java/com/ho/hoecommerce/shipment/service/ShipmentService.java`（enqueue outbox）`src/main/java/com/ho/hoecommerce/notification/job/EmailOutboxScheduler.java`
+
+- [x] [Backend][P0] Admin：后台订单列表（筛选/分页）
+  - DoD：实现 `GET /api/v1/admin/orders`，非 admin 403（`AUTH_403_FORBIDDEN`），admin 200（`OK`）
+  - Tests：覆盖 admin/非 admin 权限
+  - Evidence：`src/main/java/com/ho/hoecommerce/admin/api/AdminOrderController.java`、`src/main/java/com/ho/hoecommerce/admin/service/AdminOrderService.java`、`src/test/java/com/ho/hoecommerce/admin/AdminOrderControllerTest.java`
+  - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
 ## In Progress
 - (empty)
