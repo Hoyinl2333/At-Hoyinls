@@ -44,15 +44,11 @@ CI 建议：
 1) `ChangedFiles:`（列出修改/新增的文件）
 2) `Verify:`（列出应运行的命令/回归步骤）
 3) `TODO:`（说明更新了 TODO.md 的哪些条目/Status）
-4) 交接块（见下）
+4) `NextRole:`（下一位角色；不打印 Next USER Prompt 正文）
+5) `NextUserPrompt.md` 已更新（根目录固定路径）
 
-## 交接块模板（必须）
-```text
-CurrentBranch: <branch>
-NextRole: <Architect|Backend|Frontend|Reviewer>
-NextUserPrompt:
-<复制下一位角色的 USER 段，包含：目标、相关 docs/文件路径、验收/验证步骤>
-```
+## 交接资产（必须）
+- 覆盖更新根目录 `NextUserPrompt.md`（不要在对话里打印 Prompt 正文）。
 
 ## 角色顺序（建议）
 1) Architect：更新 `docs/*` + `TODO.md`（切片拆解与 DoD），并在 `docs/quality-gates.md` 增补本切片 5–10 条最小回归点（含最小验证方式）

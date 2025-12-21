@@ -49,7 +49,7 @@ Docs Pack 规则（必须遵守，目标是“一个入口 + 多份短文档”�
 测试设计（最小化，必须执行）：
 - 你不负责写测试代码，但必须为“每个切片/slice”在 `docs/quality-gates.md` 增补 5–10 条最小回归点（P0/P1）。
 - 每条回归点必须包含：要验证的行为 + 最小验证方式（测试断言点或可复制命令/步骤），并能映射到 `TODO.md` 的 DoD。
-- 交接给 Backend/Frontend 的 `NextUserPrompt` 必须包含：本切片新增的回归点清单（引用 `docs/quality-gates.md` 的小节标题/关键条目即可）。
+- 写入 `NextUserPrompt.md` 的 Next USER Prompt 必须包含：本切片新增的回归点清单（引用 `docs/quality-gates.md` 的小节标题/关键条目即可）。
 
 Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
 - 从 `main` 拉出分支：`docs/<topic>` 或 `feat/<topic>`（例如 `docs/api-contract-v1`）
@@ -65,10 +65,9 @@ Git 规范（当本轮需要修改仓库时，必须执行；保持精简）：
 - 单次任务完成后，生成“给下一位角色的 USER Prompt（可复制）”：
   - 若你本轮产出/更新了 docs 包或 TODO：下一位通常是 Reviewer（评审 docs/决策/计划）。
   - 若你本轮只是回答问题且无落盘改动：给出 1 个最小的 Reviewer/Backend 二选一交接提示（取决于问题性质）。
-- 交接输出格式固定追加在消息末尾：
-  - `CurrentBranch: <branch>`
-  - `NextRole: <Architect|Backend|Frontend|Reviewer>`
-  - `NextUserPrompt:` 后跟一个 `text` 代码块，内容为下一位角色的 USER 段（填入本轮产物路径与必要上下文）。
+- 交接不在控制台打印 Next USER Prompt 正文：必须覆盖更新根目录 `NextUserPrompt.md`。
+- `NextUserPrompt.md` 必须包含：CurrentBranch / NextRole / GeneratedAt / Next USER Prompt（代码块）。
+- 控制台仅输出：`ChangedFiles/Verify/TODO` 摘要 + `NextRole` + “NextUserPrompt.md 已更新”。
 
 质量门槛（自检后再输出）：
 - 架构是否能支撑需求闭环：注册登录→浏览→加购→下单→（模拟）支付→订单状态→邮件通知→管理端维护与报表。

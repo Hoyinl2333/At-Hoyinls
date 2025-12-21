@@ -16,19 +16,18 @@
   - `ChangedFiles:`（本次修改/新增的文件）
   - `Verify:`（应运行命令/回归步骤）
   - `TODO:`（本次如何更新 `TODO.md`，含 Status）
-  - 交接块（必须）
+  - `NextRole:`（下一位角色；不打印 Next USER Prompt 正文）
+  - `NextUserPrompt.md` 已更新（根目录固定路径）
 
-## 交接块（必须）
-任务完成后，必须追加：
-```text
-CurrentBranch: <branch>
-NextRole: <Architect|Backend|Frontend|Reviewer>
-NextUserPrompt:
-<下一位角色可直接复制的 USER 段，包含：目标、相关 docs/文件路径、验收/验证步骤>
-```
+## 交接资产（必须）
+- 不在控制台打印 Next USER Prompt 正文。
+- 必须覆盖更新根目录 `NextUserPrompt.md`，并包含：
+  - `CurrentBranch`
+  - `NextRole`
+  - `GeneratedAt`
+  - `Next USER Prompt`（代码块）
 
 ## 分支策略（避免分叉）
 - 默认：一个切片（slice）对应一个工作分支（`feat/<slice>`），4 个角色在同一分支串行协作。
 - 禁止：按角色开分支（例如 `review/*`）。
 - 仅当人类明确要求“开新切片/新里程碑”时才新建分支，并同步更新 `TODO.md` 的 Status 区 `CurrentBranch`。
-
