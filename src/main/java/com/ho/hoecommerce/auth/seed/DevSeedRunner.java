@@ -9,6 +9,7 @@ import com.ho.hoecommerce.auth.repo.UserRepository;
 import com.ho.hoecommerce.config.SeedProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -66,9 +67,13 @@ public class DevSeedRunner implements ApplicationRunner {
 
     private RoleEntity ensureRole(String code) {
         return roleRepository.findByCode(code).orElseGet(() -> {
-            RoleEntity role = new RoleEntity();
-            role.setCode(code);
-            return roleRepository.save(role);
+            try {
+                RoleEntity role = new RoleEntity();
+                role.setCode(code);
+                return roleRepository.save(role);
+            } catch (DataIntegrityViolationException ex) {
+                return roleRepository.findByCode(code).orElseThrow(() -> ex);
+            }
         });
     }
 }

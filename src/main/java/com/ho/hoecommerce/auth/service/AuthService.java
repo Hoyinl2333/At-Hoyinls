@@ -18,6 +18,7 @@ import com.ho.hoecommerce.config.JwtProperties;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -56,11 +57,7 @@ public class AuthService {
             throw new ConflictException(ErrorCode.BIZ_IDEMPOTENCY_CONFLICT, "email already exists");
         }
 
-        RoleEntity userRole = roleRepository.findByCode(RoleCodes.ROLE_USER).orElseGet(() -> {
-            RoleEntity role = new RoleEntity();
-            role.setCode(RoleCodes.ROLE_USER);
-            return roleRepository.save(role);
-        });
+        RoleEntity userRole = ensureRole(RoleCodes.ROLE_USER);
 
         UserEntity user = new UserEntity();
         user.setEmail(request.email());
@@ -117,5 +114,17 @@ public class AuthService {
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
+
+    private RoleEntity ensureRole(String code) {
+        return roleRepository.findByCode(code).orElseGet(() -> {
+            try {
+                RoleEntity role = new RoleEntity();
+                role.setCode(code);
+                return roleRepository.save(role);
+            } catch (DataIntegrityViolationException ex) {
+                return roleRepository.findByCode(code).orElseThrow(() -> ex);
+            }
+        });
     }
 }

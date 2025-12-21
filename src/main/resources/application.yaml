@@ -41,7 +41,7 @@ app:
   jwt:
     issuer: hoecommerce
     ttl-seconds: 3600
-    secret: ${JWT_SECRET:change-me-change-me-change-me-change-me}
+    secret: ${JWT_SECRET}
   outbox:
     enabled: true
     batch-size: 20

@@ -5,6 +5,8 @@ spring:
 app:
   mock:
     enabled: true
+  jwt:
+    secret: ${JWT_SECRET:change-me-change-me-change-me-change-me}
   seed:
     enabled: true
     admin-email: ${APP_SEED_ADMIN_EMAIL:admin@hoe.com}
