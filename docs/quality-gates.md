@@ -21,6 +21,16 @@
 ## MVP 回归点（Slice-1，5–10 条，必须可复检）
 说明：接口字段以 `docs/openapi.yaml` 为准；以下给最小可复制验证步骤（不要求真的运行）。
 
+前置准备（让回归点 2/5/6/7/8 可复检）：
+- 启动服务：`SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`（端口/默认账号见 `docs/index.md`）
+- 注册两个普通用户 A/B：`POST /api/v1/auth/register`（或复用已有账号）
+- 登录拿到 token：
+  - `POST /api/v1/auth/login` → 保存 `data.accessToken` 为 `TOKEN_A` / `TOKEN_B`
+- 准备一笔“用户 A 的订单与支付单”（用于越权/幂等/状态机回归）：
+  - 若无可用商品：用管理员先创建一个商品 `POST /api/v1/admin/products`，拿到 `productId`
+  - 用户 A：加购 `POST /api/v1/cart/items` → 下单 `POST /api/v1/orders`（带 `Idempotency-Key`）→ 得到 `orderNo`
+  - 用户 A：创建支付 `POST /api/v1/payments`（带 `orderNo`）→ 得到 `paymentNo`
+
 1) 401 未登录口径一致
 - 行为：未登录访问 `GET /api/v1/me` 返回 401，且响应 envelope 为单层 `{code,message,traceId,data}`
 - 验证：`curl -i $BASE_URL/api/v1/me`

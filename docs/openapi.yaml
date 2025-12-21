@@ -61,13 +61,25 @@ components:
       schema: { type: string, minLength: 8, maxLength: 128 }
 
   schemas:
+    ErrorCode:
+      type: string
+      description: 可扩展；当前枚举为 Slice-1 最小集合
+      enum:
+        - OK
+        - AUTH_401_UNAUTHORIZED
+        - AUTH_403_FORBIDDEN
+        - BIZ_VALIDATION_FAILED
+        - BIZ_STOCK_NOT_ENOUGH
+        - BIZ_ORDER_STATE_INVALID
+        - BIZ_IDEMPOTENCY_CONFLICT
+        - SYS_INTERNAL_ERROR
+
     ApiResponseBase:
       type: object
       required: [code, message, traceId, data]
       properties:
         code:
-          type: string
-          description: OK | BIZ_xxx | AUTH_xxx | SYS_xxx
+          $ref: "#/components/schemas/ErrorCode"
         message:
           type: string
         traceId:
@@ -332,6 +344,8 @@ components:
               - type: object
                 properties:
                   data:
+                    allOf:
+                      - $ref: "#/components/schemas/ErrorData"
                     nullable: true
 
 paths:
@@ -936,4 +950,3 @@ paths:
         "401": { $ref: "#/components/responses/ApiError" }
         "403": { $ref: "#/components/responses/ApiError" }
         "500": { $ref: "#/components/responses/ApiError" }
-

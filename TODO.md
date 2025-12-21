@@ -8,8 +8,11 @@
 - LastUpdated: 2025-12-21
 - ContractSoT: `docs/openapi.yaml`
 - Verification (latest):
-  - Java 21（基线，`pom.xml` 的 `java.version=21`）：`./mvnw test`（用户反馈：OK）
-  - Java 25.0.1（本机仅此 JDK）：`./mvnw test`（FAIL：Mockito/ByteBuddy attach；见 `target/surefire-reports`）
+  - Java 21（基线，`pom.xml` 的 `java.version=21`）：
+    - `java -version`
+    - `./mvnw -DskipTests package`
+    - `./mvnw test`
+    - `./mvnw test`（二次确认无波动；建议干净环境/CI 复检）
 
 ## This Week
 - [ ] [Docs][P1] 契约先行：确认 `docs/openapi.yaml` 覆盖 MVP 闭环且无矛盾
@@ -68,4 +71,3 @@
   - Evidence：`docs/doc-update-policy.md`、`docs/architecture.md`、`docs/index.md`
 - [x] [Docs][P0] API 统一响应 + 状态码 + 幂等/红线口径落盘
   - Evidence：`docs/api.md`、`docs/data-model.md`、`docs/quality-gates.md`
-

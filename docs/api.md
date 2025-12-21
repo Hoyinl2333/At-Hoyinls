@@ -35,6 +35,7 @@
 - `401 Unauthorized`：未登录/Token 无效或过期
 - `403 Forbidden`：无权限；或所有权校验失败（访问不属于自己的资源）
 - `409 Conflict`：业务冲突（库存不足、订单状态不允许操作、幂等语义冲突）
+- `404 Not Found`：资源不存在（按接口定义）
 - `500 Internal Server Error`：未预期异常（返回 `SYS_INTERNAL_ERROR` + traceId）
 
 ## 状态枚举
@@ -64,7 +65,6 @@
 - `POST /auth/login`（匿名，200）
   - req：`{ "email": "...", "password": "..." }`
   - data：`{ "accessToken": "...", "expiresIn": 3600, "roles": ["ROLE_USER"] }`
-- `POST /auth/logout`（User/Admin，200）
 - `GET /me`（User/Admin，200）
 
 ### Catalog（匿名）
