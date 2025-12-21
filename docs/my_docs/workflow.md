@@ -1,5 +1,45 @@
-1. Architect：输入 {project_spec} + {frontend_choice}，输出架构/模块/数据模型/API 草案/MVP 与里程碑；你把关键决策沉淀到 docs/（架构文档、接口草案）。
-2. Reviewer：评审 Architect 产物，给 PASS / PASS_WITH_CHANGES / FAIL + 必须修改项（P0/P1）+ 验证计划；先把 P0/P1 清掉再进入开发。
-3. Backend：从里程碑挑一条闭环任务（如“登录→浏览→加购→下单→订单查询”），填 {repo_context}（关键目录/现状/约定）+ {task_details}，让它给 Plan/API/迁移/测试/回滚；再让它
-   按你仓库实际落地。
-4. Frontend：等后端契约稳定后再做同一条闭环页面，先对齐 API Contract Checklist；完成后交回 Reviewer 做一致性与回归检查。
+# Agent 团队协作工作流（最小可用）
+
+## 核心原则
+- 4 个角色：Architect / Backend / Frontend / Reviewer
+- “事实来源”：`docs/*` + 根目录 `TODO.md`（对话只做最小摘要与交接）
+- 默认 1 个切片（slice）= 1 条工作分支；所有角色在同一分支串行协作，避免分叉
+
+## 分支与同步（建议）
+- 工作分支：从 `main` 新建 `feat/<slice>`（例如 `feat/mvp-slice-1`）
+- 角色不要按角色名开分支（禁止 `review/*`）
+- 每次交接时必须在 `TODO.md` 的 Status 区更新：
+  - `CurrentBranch` / `NextRole` / `LastUpdated` / `Verification`
+- 想监控 `main` 的两种方式：
+  1) PR 流程：工作分支 → GitHub PR → merge 到 `main`
+  2) 无 PR：工作分支通过 Reviewer 后，本地 merge 到 `main` 并 push（`main` 始终保持可演示）
+
+## 文档更新规范
+- 统一规则见：`docs/doc-update-policy.md`
+
+## 测试驱动（TDD）最小门槛
+- 任何“行为变更”必须带至少 1 个可重复验证资产：
+  - 后端：单测（Domain/Service）或最小集成测试
+  - 前端：测试（若已配置）或固化到 `docs/quality-gates.md` 的回归脚本
+
+## 对话最小输出（所有角色统一）
+每次任务结束，消息只需要包含：
+1) `ChangedFiles:`（列出修改/新增的文件）
+2) `Verify:`（列出应运行的命令/回归步骤）
+3) `TODO:`（说明更新了 TODO.md 的哪些条目/Status）
+4) 交接块（见下）
+
+## 交接块模板（必须）
+```text
+CurrentBranch: <branch>
+NextRole: <Architect|Backend|Frontend|Reviewer>
+NextUserPrompt:
+<复制下一位角色的 USER 段，包含：目标、相关 docs/文件路径、验收/验证步骤>
+```
+
+## 角色顺序（建议）
+1) Architect：更新 `docs/*` + `TODO.md`（切片拆解与 DoD）
+2) Reviewer：Gate 文档/口径，产出 P0/P1（写入 `TODO.md`）
+3) Backend：按 `TODO.md` 做最小闭环实现 + 测试 + 同步文档
+4) Frontend：按 OpenAPI/质量门槛联调页面 + 回归点落盘
+5) Reviewer：Gate 变更，直到切片 PASS
