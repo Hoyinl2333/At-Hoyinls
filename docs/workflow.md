@@ -22,6 +22,20 @@
   - 后端：单测（Domain/Service）或最小集成测试
   - 前端：测试（若已配置）或固化到 `docs/quality-gates.md` 的回归脚本
 
+## Codex CLI / CI 冷缓存（需要网络的前置说明）
+`./mvnw` 在“冷缓存”（例如新 clone、CI 无缓存、或刻意清空 `~/.m2`）场景下，需要联网下载：
+- Maven Wrapper 的 Maven 发行包（见 `.mvn/wrapper/maven-wrapper.properties` 的 `distributionUrl`）
+- 依赖包（下载到 `~/.m2/repository`）
+
+在 Codex CLI 中默认网络访问受限：当 `./mvnw` 需要下载依赖时，如果拒绝网络批准会失败；批准网络后会成功（这是预期行为，不是项目本身的构建问题）。
+
+复现方式（强制模拟冷缓存）：
+- `HOME=$(mktemp -d) ./mvnw -DskipTests package`
+  - 预期：拒绝网络 → 下载失败；批准网络 → 构建成功
+
+CI 建议：
+- 开启 `~/.m2`（以及 `~/.m2/wrapper/dists`）缓存，或确保 Runner 具备外网访问权限。
+
 ## 对话最小输出（所有角色统一）
 每次任务结束，消息只需要包含：
 1) `ChangedFiles:`（列出修改/新增的文件）
