@@ -4,7 +4,7 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/backend-foundation
-- NextRole: Architect
+- NextRole: Backend
 - LastUpdated: 2025-12-21
 - ContractSoT: `docs/openapi.yaml`
 - Verification (latest):
@@ -46,12 +46,12 @@
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
 - [ ] [Backend][P1] Slice-1：Reporting（最小销售统计）
-  - DoD：实现 `GET /api/v1/admin/reports/sales`（按 `docs/openapi.yaml`），口径先以已支付/已发货为准（在实现时明确）
+  - DoD：实现 `GET /api/v1/admin/reports/sales`（按 `docs/openapi.yaml`），口径：订单状态 `PAID/SHIPPED/COMPLETED`，按 `paid_at` + Asia/Shanghai 日期闭区间聚合
   - Tests：至少 1 条 admin 403/200 的权限验证
   - Related docs：`docs/openapi.yaml`
 
 - [ ] [Backend][P1] Slice-1：Outbox 邮件（发货后可见）
-  - DoD：订单发货后写 `email_outbox` 并由定时任务发送到 MailHog（可先保证单实例下不重复发送）
+  - DoD：订单发货后写 `email_outbox` 并由定时任务发送到 MailHog（不新增对外 API；可先保证单实例下不重复发送）
   - Verify：`docker compose up -d` 后 MailHog UI 可看到邮件
   - Related docs：`docs/architecture.md`、`docs/data-model.md`、`docs/quality-gates.md`
 

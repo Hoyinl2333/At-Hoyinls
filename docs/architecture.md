@@ -26,6 +26,17 @@
 - reporting：销售统计聚合
 - admin：权限边界与路由前缀（`/api/v1/admin/**`），不承载业务逻辑
 
+## Slice-1（先跑通完整流程）边界与依赖顺序
+说明：Slice-1 以“先跑通闭环”为目标，接口契约以 `docs/openapi.yaml` 为准。
+
+1) Catalog：顾客端商品查询 + 管理端商品 CRUD（仅依赖 auth 的管理员鉴权）
+2) Cart：加购/改数/删/查（依赖 Auth + Catalog）
+3) Order：从购物车下单 + 幂等 + 查询 + 取消（依赖 Cart + Catalog + 库存扣减策略）
+4) Payment（mock）：创建支付幂等 + mock-confirm（dev-only + 红线：所有权校验）（依赖 Order）
+5) Shipment（mock）：管理端发货幂等 + 用户查发货（依赖 Payment）
+6) Notification（Outbox）：发货后写 outbox + 定时发送到 MailHog（依赖 Shipment；不增加对外 API）
+7) Reporting：最小销售统计（依赖 Order/Payment；口径见 `docs/openapi.yaml`）
+
 ## 分层与职责（Backend）
 - Controller：参数校验、鉴权、DTO 组装
 - Application Service：事务边界、编排调用、幂等控制

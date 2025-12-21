@@ -100,6 +100,7 @@
 
 #### 模拟支付确认（dev-only，P0 红线）
 - `POST /payments/{paymentNo}/mock-confirm`（200，仅 dev profile）
+  - dev-only 策略：仅在 dev profile 暴露；非 dev 环境建议直接不注册路由（404）
   - 鉴权：必须登录
   - 角色限制：仅 `ROLE_USER`（不允许匿名；不允许 Admin 代付以避免越权口径混乱）
   - 所有权校验：`paymentNo` 对应订单必须属于当前用户；否则 403
@@ -123,3 +124,4 @@
     - 若订单不在 `PAID`：409（`BIZ_ORDER_STATE_INVALID`）
 - 报表：
   - `GET /admin/reports/sales`（200）query：`from,to,groupBy=day,topN=10`
+    - 口径：仅统计订单状态为 `PAID/SHIPPED/COMPLETED`；按 `paid_at` 分组；`from/to` 为 Asia/Shanghai 的日期闭区间
