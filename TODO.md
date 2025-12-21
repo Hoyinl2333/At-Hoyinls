@@ -11,8 +11,8 @@
   - 本机（Java 25.0.1）：
     - `java -version`
     - `./mvnw -DskipTests package`
-    - `./mvnw test`
-  - 备注：`pom.xml` 已为 surefire 固化 `-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading`，用于 JDK25+ 的 Mockito/ByteBuddy attach 稳定性；建议在“干净环境/CI”再复检一次。
+    - `./mvnw test`（连续 2 次）
+  - 备注：为提升 JDK25+ 稳定性，测试侧固定 mock maker：`src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`（`mock-maker-subclass`）；CI/统一基线仍以 `docs/quality-gates.md` 的 Java 21 为准。
 
 ## This Week
 - [x] [Docs][P1] 契约先行：确认 `docs/openapi.yaml` 覆盖 MVP 闭环且无矛盾

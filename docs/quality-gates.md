@@ -17,6 +17,7 @@
 - MailHog UI 可打开：`http://localhost:8025`（默认；可在 `.env` 改 `MAIL_WEB_PORT`）
 - 文档明确：端口、环境变量（对齐 `docker-compose.yml` / `.env`）、默认账号（管理员）、演示步骤
 - 测试基线：Java 21（`pom.xml` 的 `java.version=21`）
+- `./mvnw test` 不依赖本机 MySQL（WebMvcTest 为主）；如遇 JDK25+ 的 Mockito/ByteBuddy attach 抖动，可复检 `src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`
 
 ## MVP 回归点（Slice-1，5–10 条，必须可复检）
 说明：接口字段以 `docs/openapi.yaml` 为准；以下给最小可复制验证步骤（不要求真的运行）。
