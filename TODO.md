@@ -7,7 +7,7 @@
 - NextRole: Reviewer
 - LastUpdated: 2025-12-22
 - ContractSoT: `docs/openapi.yaml`
-- MergePending: （事故恢复）Frontend 目录在 main 被误删；需要恢复并复检
+- MergePending: （事故恢复）恢复提交待 push/合入：`1b9acfa`（frontend）、`5754ccf`（backend）、`2d5252a`（docs）
 - Verification (latest):
   - 依赖：`docker compose up -d`
   - 后端：`./mvnw test`；`SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`
