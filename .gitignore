@@ -1,4 +1,3 @@
-HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
@@ -47,3 +46,8 @@ frontend-admin/.vite/
 
 ### MY_DOCS ###
 docs/my_docs
+
+# Local-only workspace files (do not publish)
+AGENTS.md
+agent/
+NextUserPrompt.md

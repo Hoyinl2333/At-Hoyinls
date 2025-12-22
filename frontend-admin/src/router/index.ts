@@ -10,6 +10,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/views/layouts/AdminLayout.vue"),
     meta: { requiresAdmin: true },
     children: [
+      { path: "", redirect: { name: "adminProducts" } },
       { path: "products", name: "adminProducts", component: () => import("@/views/AdminProductsPage.vue") },
       { path: "orders", name: "adminOrders", component: () => import("@/views/AdminOrdersPage.vue") },
       { path: "reports/sales", name: "adminSalesReport", component: () => import("@/views/AdminSalesReportPage.vue") }

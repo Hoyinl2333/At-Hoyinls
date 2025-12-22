@@ -5,9 +5,11 @@ import vue from "@vitejs/plugin-vue";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const proxyTarget = env.VITE_PROXY_TARGET || "http://localhost:8080";
+  const base = env.VITE_BASE || "/";
 
   return {
     plugins: [vue()],
+    base,
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url))
@@ -23,4 +25,3 @@ export default defineConfig(({ mode }) => {
     }
   };
 });
-
