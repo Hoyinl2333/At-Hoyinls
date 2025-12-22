@@ -63,7 +63,7 @@ components:
   schemas:
     ErrorCode:
       type: string
-      description: 可扩展；当前枚举为 Slice-1 最小集合
+      description: 可扩展；当前枚举为项目最小集合
       enum:
         - OK
         - AUTH_401_UNAUTHORIZED

@@ -1,12 +1,7 @@
 # Docker 部署（VPS / demo profile）
 
-## 受众
-- Backend：环境变量、profile、安全边界（demo vs prod）
-- Frontend：同域部署（无 CORS），Customer `/`，Admin `/admin/`
-- Reviewer：一套命令从 0 启动并跑通闭环
-
 ## 部署目标（demo）
-在 VPS 上无需 `dev` profile，也能走通闭环：下单 → mock 支付确认 → 发货 → 邮件（MailHog）→ 报表。
+在 VPS 上无需 `dev` profile，也能走通闭环：下单 → 模拟支付确认 → 发货 → 邮件（MailHog）→ 报表。
 
 安全约束：
 - `demo`：允许 seed 管理员 + mock 支付确认（课程演示用）。
@@ -37,11 +32,11 @@
 - MailHog：`http://<VPS_IP>:8025`
 
 ## 演示闭环（demo profile）
-按 `docs/index.md` 的 “5 分钟演示（Slice-1）” 走；差异点：
+按仓库根目录 `README.md` 的 “5 分钟演示（本地）” 走；差异点：
 - 后端 profile 使用 `demo`（compose 已设置）
-- mock 支付确认可用（demo/dev-only，且 `app.mock.enabled=true`）
+- 模拟支付确认可用（仅 `demo`/`dev` 且 `app.mock.enabled=true`）
 
-## 部署前检查清单（P1）
+## 部署前检查清单
 - 端口：
   - `HTTP_PORT`（默认 80）：对外开放
   - `BACKEND_PORT`（默认 8080）：可选（若只走 Nginx，可不对外开放）
@@ -57,4 +52,3 @@
 - `GET /`：Customer SPA（静态）
 - `GET /admin/`：Admin SPA（静态）
 - `/api/**`：反代到后端容器 `backend:8080`
-

@@ -1,10 +1,5 @@
 # 架构说明（HoECommerce）
 
-## 受众
-- Backend：模块边界、事务/幂等/状态机的落点与约束
-- Frontend：鉴权方式、角色权限边界、关键状态流（订单/支付/发货）
-- Reviewer：闭环是否可演示、取舍是否清楚、是否具备可验证点
-
 ## 背景与目标
 - 课程演示优先：稳定跑通闭环（下单→模拟支付→发货→邮件→报表）
 - 支付/发货/邮件可模拟，但必须可替换（接口隔离，避免强耦合）
@@ -13,7 +8,7 @@
 - 前端：Vue 3 + Vite + TypeScript + Pinia + Element Plus
 - 后端：Spring Boot（分层 + 模块化），REST API（`/api/v1`），OpenAPI/Swagger 生成文档
 - 数据：MySQL + 迁移工具（Flyway），保证 schema 可复现
-- 异步：不引入 MQ，采用 Outbox（`email_outbox`）+ 定时任务发送邮件，确保主交易稳定
+- 异步：不引入 MQ；邮件采用 Outbox（异步发送/可重试），主交易链路只负责“记录待发送事件”
 
 ## 模块边界（后端）
 - auth：注册/登录/JWT/角色
@@ -25,17 +20,6 @@
 - notification：Outbox 邮件发送与重试
 - reporting：销售统计聚合
 - admin：权限边界与路由前缀（`/api/v1/admin/**`），不承载业务逻辑
-
-## Slice-1（先跑通完整流程）边界与依赖顺序
-说明：Slice-1 以“先跑通闭环”为目标，接口契约以 `docs/openapi.yaml` 为准。
-
-1) Catalog：顾客端商品查询 + 管理端商品 CRUD（仅依赖 auth 的管理员鉴权）
-2) Cart：加购/改数/删/查（依赖 Auth + Catalog）
-3) Order：从购物车下单 + 幂等 + 查询 + 取消（依赖 Cart + Catalog + 库存扣减策略）
-4) Payment（mock）：创建支付幂等 + mock-confirm（dev-only + 红线：所有权校验）（依赖 Order）
-5) Shipment（mock）：管理端发货幂等 + 用户查发货（依赖 Payment）
-6) Notification（Outbox）：发货后写 outbox + 定时发送到 MailHog（依赖 Shipment；不增加对外 API）
-7) Reporting：最小销售统计（依赖 Order/Payment；口径见 `docs/openapi.yaml`）
 
 ## 分层与职责（Backend）
 - Controller：参数校验、鉴权、DTO 组装
@@ -77,4 +61,7 @@
 3) 库存条件更新/乐观锁：课程范围内实现防超卖且易测
 4) 幂等通过唯一约束落库：最可验证、最少依赖的实现方式
 5) 报表先用 SQL 聚合：避免过早引入预聚合与消息队列
-6) OpenAPI 契约以 `docs/openapi.yaml` 为 SoT：契约先行；运行时 `/v3/api-docs.yaml` 仅用于对齐检查（可导出为 `docs/openapi.runtime.yaml` 对比）
+6) OpenAPI 契约以 `docs/openapi.yaml` 为权威来源：前后端以契约对齐，避免口头约定漂移
+
+## 扩展入口
+- 支付/发货/邮件/报表的扩展建议：见 `docs/extending.md`
