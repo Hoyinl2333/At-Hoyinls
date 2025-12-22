@@ -48,6 +48,6 @@ frontend-admin/.vite/
 docs/my_docs
 
 # Local-only workspace files (do not publish)
-AGENTS.md
 agent/
+AGENTS.md
 NextUserPrompt.md
