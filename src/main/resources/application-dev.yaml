@@ -1,6 +1,9 @@
 spring:
   jpa:
     show-sql: true
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
 
 app:
   mock:
