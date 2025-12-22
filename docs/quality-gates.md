@@ -68,7 +68,7 @@
 3) 鉴权与权限边界清晰
 - `/api/v1/admin/**` 必须 `ROLE_ADMIN`
 - 后台订单列表：`GET /api/v1/admin/orders` 非 admin 必须 403（`AUTH_403_FORBIDDEN`），admin 必须 200（`OK`）
-- `mock-confirm` 仅 dev profile 启用，生产必须禁用
+- `mock-confirm` 仅 demo/dev profile 且 `app.mock.enabled=true` 启用，prod/默认必须禁用
 - 【红线】越权不可支付：用户 A 不能对用户 B 的 payment 调用 `mock-confirm`（必须 403）
 - HTTP 状态码口径：401/403/400/409/500 映射与响应 envelope 必须符合 `docs/openapi.yaml`（SoT），并与 `docs/api.md` 摘要一致
 

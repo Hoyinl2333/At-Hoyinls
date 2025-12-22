@@ -1,0 +1,18 @@
+spring:
+  jpa:
+    show-sql: false
+
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
+
+app:
+  mock:
+    enabled: true
+  seed:
+    enabled: true
+    admin-email: ${APP_SEED_ADMIN_EMAIL:admin@hoe.com}
+    admin-password: ${APP_SEED_ADMIN_PASSWORD:Admin123!}
+  jwt:
+    secret: ${JWT_SECRET}
+

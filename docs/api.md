@@ -99,9 +99,9 @@
   - data：`{ "paymentNo":"...", "status":"INIT" }`
 - `GET /payments/{paymentNo}`（200，需所有权校验）
 
-#### 模拟支付确认（dev-only，P0 红线）
-- `POST /payments/{paymentNo}/mock-confirm`（200，仅 dev profile）
-  - dev-only 策略：仅在 dev profile 暴露；非 dev 环境建议直接不注册路由（404）
+#### 模拟支付确认（demo/dev-only，P0 红线）
+- `POST /payments/{paymentNo}/mock-confirm`（200，仅 demo/dev profile 且 `app.mock.enabled=true`）
+  - demo/dev-only 策略：仅在 demo/dev profile 暴露；prod/默认环境必须禁用（建议直接不注册路由 → 404）
   - 鉴权：必须登录
   - 角色限制：仅 `ROLE_USER`（不允许匿名；不允许 Admin 代付以避免越权口径混乱）
   - 所有权校验：`paymentNo` 对应订单必须属于当前用户；否则 403

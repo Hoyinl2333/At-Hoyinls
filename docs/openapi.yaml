@@ -698,9 +698,9 @@ paths:
   /api/v1/payments/{paymentNo}/mock-confirm:
     post:
       tags: [Payment]
-      summary: 模拟支付确认（dev-only）
-      description: "dev-only：仅在 dev profile 注册该路由（非 dev 环境建议 404）。仅 ROLE_USER；需所有权校验；幂等：重复确认不重复改状态。"
-      x-dev-only: true
+      summary: 模拟支付确认（demo/dev-only）
+      description: "demo/dev-only：仅在 demo 或 dev profile 且 `app.mock.enabled=true` 时注册该路由（prod/默认环境必须禁用；非 demo/dev 建议 404）。仅 ROLE_USER；需所有权校验；幂等：重复确认不重复改状态。"
+      x-demo-dev-only: true
       x-role: ROLE_USER
       parameters:
         - name: paymentNo
