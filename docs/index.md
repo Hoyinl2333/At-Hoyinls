@@ -7,7 +7,9 @@
 
 补充材料（本仓库已存在）：
 - [开发工作流建议](workflow.md)
-- [Prompt 工程化参考](my_docs/prompt_engineering.md)
+
+部署与演示（推荐）：
+- [Docker 部署（VPS / demo profile）](deploy-docker.md)
 
 ## MVP（最小可演示闭环）
 注册/登录 → 浏览/搜索商品 → 加购 → 创建订单（幂等）→ 模拟支付成功（幂等）→ 管理端发货 → 用户端订单状态/发货信息可见 → 邮件确认（MailHog 可见）→ 管理端销售统计有数据
@@ -22,6 +24,7 @@
 2) 启动后端（dev）
 - `SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`
   - 若遇 Hibernate schema validate 缺表（例如 `missing table cart_item`）：先确认已拉取最新迁移并重启；课程演示可直接 `docker compose down -v` 清库重来
+  - VPS/可部署演示：请使用 `SPRING_PROFILES_ACTIVE=demo`（见 `docs/deploy-docker.md`），不要用 `dev`
 
 3) 启动前端（两个工程）
 - Customer：`cd frontend-customer && npm install && npm run dev`
