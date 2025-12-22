@@ -17,7 +17,7 @@
 - MailHog UI 可打开：`http://localhost:8025`（默认；可在 `.env` 改 `MAIL_WEB_PORT`）
 - 文档明确：端口、环境变量（对齐 `docker-compose.yml` / `.env`）、默认账号（管理员）、演示步骤
 - 测试基线：Java 21（`pom.xml` 的 `java.version=21`）
-- `./mvnw test` 不依赖本机 MySQL（WebMvcTest 为主）；如遇 Mockito/ByteBuddy attach 权限问题，参考 `docs/workflow.md` 的 sandbox/批准说明，并可复检 `src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`
+- `./mvnw test` 不依赖本机 MySQL（WebMvcTest 为主）；如遇 Mockito/ByteBuddy attach 权限问题，通常需要允许/批准 JVM attach（非项目代码问题）；并可复检 `src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`
 - `SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run` 启动不应出现 Hibernate schema validate 缺表；若遇 `missing table`（例如 `cart_item`），先确认已拉取最新迁移并重启；课程演示允许 `docker compose down -v` 清库重来
 
 ## MVP 回归点（Slice-1，5–10 条，必须可复检）

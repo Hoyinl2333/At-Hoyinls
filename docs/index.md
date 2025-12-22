@@ -5,9 +5,6 @@
 - Frontend：先看 [api.md](api.md)（接口/分页/鉴权/枚举），再看 [architecture.md](architecture.md)（权限与状态流）
 - Reviewer：先看 [quality-gates.md](quality-gates.md)（P0/P1 门槛与验收步骤），再用本页跑 MVP 与启动步骤
 
-补充材料（本仓库已存在）：
-- [开发工作流建议](workflow.md)
-
 部署与演示（推荐）：
 - [Docker 部署（VPS / demo profile）](deploy-docker.md)
 

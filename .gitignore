@@ -1,4 +1,4 @@
-HELP.md
+AGENTS.md
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
@@ -48,8 +48,8 @@ frontend-admin/.vite/
 ### MY_DOCS ###
 docs/my_docs
 
-# Handoff (internal, do not publish)
-NextUserPrompt.md
+# Agent internal materials (keep local-only, do not publish)
+agent/private/
 
-# Internal agent prompts (do not publish)
-docs/prompt/
+# Legacy handoff file name (keep local-only)
+NextUserPrompt.md

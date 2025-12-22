@@ -15,7 +15,7 @@
     - Customer：`cd frontend-customer && npm install && npm run dev`（默认 `http://localhost:5173`）
     - Admin：`cd frontend-admin && npm install && npm run dev`（默认 `http://localhost:5174`）
     - 若后端不在 `8080`：`VITE_PROXY_TARGET=http://localhost:<port>` 或 `VITE_API_BASE_URL=http://localhost:<port>`
-  - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限（见 `docs/workflow.md`）
+  - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限
   - ReleaseReady: Slice-1 v0.1.0（功能演示已具备；但“公开 GitHub + 云部署”仍需 docs/公开面整理，见 This Week）
 
 ## This Week
@@ -39,16 +39,16 @@
   - Related docs：`docs/index.md`、`docs/quality-gates.md`
 
 - [x] [Docs][P0] 公共 GitHub 公开面整理（移除内部 prompt/交接物）
-  - Evidence：删除 `docs/prompt/*.prompt.md`、删除 `NextUserPrompt.md`、新增 `NextUserPrompt.template.md`、`.gitignore` 忽略 `NextUserPrompt.md`
+  - Evidence：新增 `agent/`（`agent/.gitignore` 忽略 `agent/private/**`）；内部 prompt/交接/协作规范迁移到 `agent/private/`
   - DoD：
-    - `docs/prompt/` 不出现在 public main（迁移到仓库外或私有仓库；至少从本仓库删除）
-    - `NextUserPrompt.md` 不作为公共交接物：改为 `NextUserPrompt.template.md`（可公开模板）+ `.gitignore` 忽略本机 `NextUserPrompt.md`
+    - 创建 `agent/` 并按 `agent/README.md` 组织：prompts/policy/handoff/workflow
+    - 任何 Agent 相关文档（除 `AGENTS.md`）迁移到 `agent/private/**`，并确保不进入公开交付物
     - 修复断链：`docs/index.md` 当前引用 `docs/my_docs/prompt_engineering.md`，但 `docs/my_docs` 被忽略；公开版应移除该链接或提供公开替代文档
-  - Related docs：`README.md`、`docs/index.md`、`docs/workflow.md`
+  - Related docs：`agent/README.md`、`AGENTS.md`、`README.md`、`docs/index.md`
 
 - [x] [Docs][P0] 云服务器部署文档最小集（README + 部署指引）
   - Evidence：`README.md`、`docs/deploy-docker.md`、`.env.example`
-  - Related docs：`docs/index.md`、`docs/quality-gates.md`、`docs/doc-update-policy.md`
+  - Related docs：`docs/index.md`、`docs/quality-gates.md`
 
 - [x] [Frontend][P0] 事故恢复：恢复 `frontend-customer/` 与 `frontend-admin/`
   - DoD：
@@ -84,7 +84,7 @@
 ## Backlog
 - [ ] [Docs][P1] 运行时对齐：导出 `docs/openapi.runtime.yaml` 并与 `docs/openapi.yaml` 做差异检查（只作为提示，不覆盖契约）
   - DoD：文档写清楚导出命令；Reviewer 能复检差异并给出处理方式（修代码或修契约）
-  - Related docs：`docs/doc-update-policy.md`、`scripts/export-openapi.sh`
+  - Related docs：`agent/private/policy/doc-update-policy.md`、`scripts/export-openapi.sh`
 
 - [ ] [Backend][P1] Outbox 防重复发送（事务回滚/重试场景）
   - DoD：至少单实例下不会因事务回滚/重试导致重复邮件（可选：after-commit；或“先标记发送中再发送”）
@@ -92,7 +92,7 @@
 
 ## Done
 - [x] [Docs][P1] 契约基线策略固化（契约先行 + 运行时对齐）
-  - Evidence：`docs/doc-update-policy.md`、`docs/architecture.md`、`docs/index.md`
+  - Evidence：`docs/architecture.md`、`docs/index.md`
 - [x] [Docs][P0] API 统一响应 + 状态码 + 幂等/红线口径落盘
   - Evidence：`docs/api.md`、`docs/data-model.md`、`docs/quality-gates.md`
 - [x] [Backend][P0] Slice-1：后端闭环能力（Catalog/Cart/Order/Payment/Shipment/Reporting/Outbox + AdminOrders）
