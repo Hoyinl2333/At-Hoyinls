@@ -19,6 +19,24 @@
   - ReleaseReady: Slice-1 v0.1.0（功能演示已具备；但“公开 GitHub + 云部署”仍需 docs/公开面整理，见 This Week）
 
 ## This Week
+- [ ] [Backend][P0] 增加 `demo` profile：课程演示可部署闭环（非 dev）
+  - Evidence：`src/main/java/com/ho/hoecommerce/auth/seed/DevSeedRunner.java`、`src/main/java/com/ho/hoecommerce/payment/api/PaymentMockController.java` 当前均为 `@Profile("dev")`
+  - DoD：
+    - 新增 `application-demo.yaml`
+    - `demo` 下启用管理员 seed + mock 支付确认（用于演示支付→发货闭环）
+    - 默认/`prod` 下禁用管理员 seed 与 mock 支付确认
+    - 文档明确：服务器演示使用 `SPRING_PROFILES_ACTIVE=demo`（不是 `dev`/`prod`）
+  - Related docs：`docs/index.md`、`docs/quality-gates.md`
+
+- [ ] [DevOps/Docs][P0] 前后端 Docker 化 + Nginx 反代（VPS 一套 compose 起全栈）
+  - DoD：
+    - 新增后端 `Dockerfile`（Java 21）
+    - 新增 `frontend-customer/Dockerfile`、`frontend-admin/Dockerfile`（build→静态）
+    - 新增 Nginx 配置：静态托管 customer/admin，反代 `/api/` 到后端
+    - 新增 `docker-compose.prod.yml`（mysql + backend + nginx；mailhog 可选但需说明仅演示）
+    - 新增 `docs/deploy-docker.md` + 根目录 `README.md`（公开版最小入口）
+  - Related docs：`docs/index.md`、`docs/quality-gates.md`
+
 - [ ] [Docs][P0] 公共 GitHub 公开面整理（移除内部 prompt/交接物）
   - Evidence（当前存在且被跟踪）：`docs/prompt/*.prompt.md`、`NextUserPrompt.md`
   - DoD：
