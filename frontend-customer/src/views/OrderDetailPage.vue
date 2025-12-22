@@ -1,0 +1,192 @@
+<template>
+  <div>
+    <PageTitle title="订单详情" />
+
+    <el-card v-loading="loading">
+      <template v-if="order">
+        <el-descriptions :column="2" border>
+          <el-descriptions-item label="订单号">{{ order.orderNo }}</el-descriptions-item>
+          <el-descriptions-item label="状态">{{ order.status }}</el-descriptions-item>
+          <el-descriptions-item label="金额"><MoneyText :value="order.payAmount" /></el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ order.createdAt }}</el-descriptions-item>
+        </el-descriptions>
+
+        <el-table :data="order.items" style="width: 100%; margin-top: 12px">
+          <el-table-column prop="productName" label="商品" min-width="240" />
+          <el-table-column label="单价" width="120">
+            <template #default="{ row }"><MoneyText :value="row.unitPrice" /></template>
+          </el-table-column>
+          <el-table-column prop="quantity" label="数量" width="100" />
+          <el-table-column label="小计" width="120">
+            <template #default="{ row }"><MoneyText :value="row.lineAmount" /></template>
+          </el-table-column>
+        </el-table>
+
+        <div class="actions">
+          <el-button v-if="order.status === 'CREATED'" type="primary" :loading="payCreating" @click="createPayment">
+            创建支付单
+          </el-button>
+          <el-button
+            v-if="payment && payment.status !== 'SUCCESS'"
+            type="success"
+            :loading="confirming"
+            @click="mockConfirm"
+          >
+            模拟支付确认（dev-only）
+          </el-button>
+
+          <el-popconfirm v-if="order.status === 'CREATED'" title="确认取消该订单？" @confirm="cancel">
+            <template #reference>
+              <el-button type="danger" plain :loading="canceling">取消订单</el-button>
+            </template>
+          </el-popconfirm>
+
+          <el-button :loading="shipLoading" @click="loadShipment">查询发货</el-button>
+          <el-button @click="goOrders">返回订单列表</el-button>
+        </div>
+
+        <el-alert
+          v-if="payment"
+          :title="`支付单：${payment.paymentNo}（${payment.status}）`"
+          type="info"
+          show-icon
+          :closable="false"
+        />
+
+        <div style="margin-top: 12px">
+          <el-card v-if="shipment" shadow="never">
+            <template #header>发货信息</template>
+            <el-descriptions :column="2" border>
+              <el-descriptions-item label="订单号">{{ shipment.orderNo }}</el-descriptions-item>
+              <el-descriptions-item label="状态">{{ shipment.status }}</el-descriptions-item>
+              <el-descriptions-item label="承运商">{{ shipment.carrier || "—" }}</el-descriptions-item>
+              <el-descriptions-item label="运单号">{{ shipment.trackingNo || "—" }}</el-descriptions-item>
+            </el-descriptions>
+          </el-card>
+          <el-alert v-else-if="shipmentEmptyHint" title="暂无发货信息" type="info" show-icon :closable="false" />
+        </div>
+      </template>
+      <template v-else-if="!loading">
+        <el-empty description="订单不存在或无权限访问" />
+      </template>
+    </el-card>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import axios from "axios";
+import { ElMessage } from "element-plus";
+import { api } from "@/api";
+import { showApiError } from "@/shared/http";
+import type { OrderDetail, PaymentSummary, ShipmentResponse } from "@/shared/types";
+import MoneyText from "@/views/components/MoneyText.vue";
+import PageTitle from "@/views/components/PageTitle.vue";
+
+const route = useRoute();
+const router = useRouter();
+
+const loading = ref(false);
+const order = ref<OrderDetail | null>(null);
+
+const payCreating = ref(false);
+const confirming = ref(false);
+const canceling = ref(false);
+const payment = ref<PaymentSummary | null>(null);
+
+const shipLoading = ref(false);
+const shipment = ref<ShipmentResponse | null>(null);
+const shipmentEmptyHint = ref(false);
+
+async function load() {
+  loading.value = true;
+  try {
+    const no = String(route.params.orderNo || "");
+    order.value = await api.orderDetail(no);
+    shipment.value = null;
+    shipmentEmptyHint.value = false;
+  } catch (e) {
+    order.value = null;
+    showApiError(e, "订单加载失败");
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function createPayment() {
+  if (!order.value) return;
+  payCreating.value = true;
+  try {
+    payment.value = await api.createPayment({ orderNo: order.value.orderNo });
+    ElMessage.success("支付单已创建");
+  } catch (e) {
+    showApiError(e, "创建支付单失败");
+  } finally {
+    payCreating.value = false;
+  }
+}
+
+async function mockConfirm() {
+  if (!payment.value) return;
+  confirming.value = true;
+  try {
+    payment.value = await api.mockConfirmPayment(payment.value.paymentNo);
+    ElMessage.success("支付已确认");
+    await load();
+  } catch (e) {
+    showApiError(e, "支付确认失败");
+  } finally {
+    confirming.value = false;
+  }
+}
+
+async function cancel() {
+  if (!order.value) return;
+  canceling.value = true;
+  try {
+    await api.cancelOrder(order.value.orderNo);
+    ElMessage.success("订单已取消");
+    await load();
+  } catch (e) {
+    showApiError(e, "取消失败");
+  } finally {
+    canceling.value = false;
+  }
+}
+
+async function loadShipment() {
+  if (!order.value) return;
+  shipLoading.value = true;
+  shipment.value = null;
+  shipmentEmptyHint.value = false;
+  try {
+    shipment.value = await api.shipment(order.value.orderNo);
+  } catch (e) {
+    if (axios.isAxiosError(e) && e.response?.status === 404) {
+      shipmentEmptyHint.value = true;
+      return;
+    }
+    showApiError(e, "查询发货失败");
+  } finally {
+    shipLoading.value = false;
+  }
+}
+
+function goOrders() {
+  void router.push({ name: "orders" });
+}
+
+onMounted(() => void load());
+</script>
+
+<style scoped>
+.actions {
+  margin: 12px 0;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+</style>
+
