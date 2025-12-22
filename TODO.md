@@ -4,10 +4,10 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: main
-- NextRole: Reviewer
+- NextRole: Architect
 - LastUpdated: 2025-12-22
 - ContractSoT: `docs/openapi.yaml`
-- MergePending: （事故恢复）恢复提交待 push/合入：`1b9acfa`（frontend）、`5754ccf`（backend）、`2d5252a`（docs）
+- MergePending: （事故恢复）已合入 main：`1b9acfa`（frontend）、`5754ccf`（backend）、`2d5252a`（docs）、`bd107ee`（board）
 - Verification (latest):
   - 依赖：`docker compose up -d`
   - 后端：`./mvnw test`；`SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`
@@ -18,13 +18,14 @@
   - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限（见 `docs/workflow.md`）
 
 ## This Week
-- [ ] [Frontend][P0] 事故恢复：恢复 `frontend-customer/` 与 `frontend-admin/`
+- [x] [Frontend][P0] 事故恢复：恢复 `frontend-customer/` 与 `frontend-admin/`
   - DoD：
     - `frontend-customer/` 与 `frontend-admin/` 存在且被 git 跟踪（避免再次“目录消失”）
     - Customer：`cd frontend-customer && npm install && npm run dev` 可启动（默认 `http://localhost:5173`）
     - Admin：`cd frontend-admin && npm install && npm run dev` 可启动（默认 `http://localhost:5174`）
     - 按 `docs/quality-gates.md` 的 “Frontend UI 回归点（Slice-1）” 可逐条复检
     - `docs/index.md` 的 “5 分钟演示（Slice-1）” 与实际 UI 行为一致（端口/入口/检查点）
+  - Evidence：`frontend-customer/package.json`、`frontend-admin/package.json`
   - Related docs：`docs/index.md`、`docs/quality-gates.md`、`docs/openapi.yaml`
 
 - [x] [Docs][P1] Slice-1：联调演示脚本固化
