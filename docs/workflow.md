@@ -45,10 +45,11 @@ CI 建议：
 2) `Verify:`（列出应运行的命令/回归步骤）
 3) `TODO:`（说明更新了 TODO.md 的哪些条目/Status）
 4) `NextRole:`（下一位角色；不打印 Next USER Prompt 正文）
-5) `NextUserPrompt.md` 已更新（根目录固定路径）
+5) `NextUserPrompt.md`（本机交接文件）已更新（该文件在公共仓库中被 `.gitignore` 忽略；可参考 `NextUserPrompt.template.md`）
 
 ## 交接资产（必须）
 - 覆盖更新根目录 `NextUserPrompt.md`（不要在对话里打印 Prompt 正文）。
+- 公共仓库仅保留 `NextUserPrompt.template.md` 作为可公开模板；真实交接内容写入本机 `NextUserPrompt.md`。
 
 ## 角色顺序（建议）
 1) Architect：更新 `docs/*` + `TODO.md`（切片拆解与 DoD），并在 `docs/quality-gates.md` 增补本切片 5–10 条最小回归点（含最小验证方式）

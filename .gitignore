@@ -47,3 +47,9 @@ frontend-admin/.vite/
 
 ### MY_DOCS ###
 docs/my_docs
+
+# Handoff (internal, do not publish)
+NextUserPrompt.md
+
+# Internal agent prompts (do not publish)
+docs/prompt/
