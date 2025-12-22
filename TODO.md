@@ -4,7 +4,7 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/deploy-demo-docker
-- NextRole: Architect
+- NextRole: Reviewer
 - LastUpdated: 2025-12-22
 - ContractSoT: `docs/openapi.yaml`
 - MergePending: PR（docs+deploy+demo profile）
