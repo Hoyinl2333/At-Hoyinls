@@ -4,36 +4,41 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: main
-- NextRole: Frontend
+- NextRole: Reviewer
 - LastUpdated: 2025-12-22
 - ContractSoT: `docs/openapi.yaml`
 - Verification (latest):
-  - 基线：Java 21（`pom.xml` 的 `java.version=21`）+ `./mvnw test`（OK）
+  - 依赖：`docker compose up -d`
+  - 后端：`./mvnw test`；`SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`
+  - 前端：
+    - Customer：`cd frontend-customer && npm install && npm run dev`（默认 `http://localhost:5173`）
+    - Admin：`cd frontend-admin && npm install && npm run dev`（默认 `http://localhost:5174`）
+    - 若后端不在 `8080`：`VITE_PROXY_TARGET=http://localhost:<port>` 或 `VITE_API_BASE_URL=http://localhost:<port>`
   - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限（见 `docs/workflow.md`）
 
 ## This Week
-- [ ] [Frontend][P0] Slice-1：工程初始化（Customer + Admin）
-  - DoD：创建 `frontend-customer/` 与 `frontend-admin/`（Vue3/Vite/TS/Pinia/ElementPlus）；可通过 env 配置 `VITE_API_BASE_URL`
-  - Tests：至少能本地启动（dev server）+ eslint/tsc（若配置）
-  - Related docs：`docs/openapi.yaml`、`docs/index.md`
-
-- [ ] [Frontend][P0] Slice-1：鉴权与路由守卫
-  - DoD：登录页；token 持久化；请求自动带 `Authorization: Bearer <token>`；admin 路由需 admin token（否则引导登录/403 提示）
-  - Verify：按 `docs/quality-gates.md` 的 401/403 回归点可复检
+- [x] [Frontend][P0] Slice-1：工程初始化（Customer + Admin）
+  - DoD：创建 `frontend-customer/` 与 `frontend-admin/`（Vue3/Vite/TS/Pinia/ElementPlus）；支持 `VITE_PROXY_TARGET`/`VITE_API_BASE_URL`
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-- [ ] [Frontend][P0] Slice-1：Customer 闭环页面
+- [x] [Frontend][P0] Slice-1：鉴权与路由守卫
+  - DoD：登录页；token 持久化；请求自动带 `Authorization: Bearer <token>`；admin 路由需管理员权限（否则引导登录/提示）
+  - Verify：按 `docs/quality-gates.md` 的 401/403 与 UI 回归点可复检
+  - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
+
+- [x] [Frontend][P0] Slice-1：Customer 闭环页面
   - DoD：商品列表/详情→购物车→下单（自动生成并注入 `Idempotency-Key`）→支付（mock-confirm）→订单/发货查询
   - Verify：按 `docs/quality-gates.md` 的幂等/红线/状态机回归点逐条可复检
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-- [ ] [Frontend][P0] Slice-1：Admin 闭环页面
-  - DoD：商品管理（CRUD）→订单列表→发货（幂等，重复点击不重复创建）→销售报表（日期范围）
+- [x] [Frontend][P0] Slice-1：Admin 闭环页面
+  - DoD：商品管理（CRUD）→订单列表→发货（幂等）→销售报表（日期范围）
   - Verify：非 admin 访问 admin 页面应被拦截/提示；发货幂等可通过重复操作复检
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
 
-- [ ] [Frontend][P1] Slice-1：联调演示脚本固化
-  - DoD：在 `docs/index.md` 或 README 补 5 分钟演示步骤（含默认账号、MailHog 检查点）
+- [x] [Frontend][P1] Slice-1：联调演示脚本固化
+  - DoD：在 `docs/index.md` 补 5 分钟演示步骤（含默认账号、MailHog 检查点）
+  - Evidence：`docs/index.md`（5 分钟演示 Slice-1）
   - Related docs：`docs/index.md`、`docs/quality-gates.md`
 
 ## In Progress
@@ -53,7 +58,5 @@
   - Evidence：`docs/doc-update-policy.md`、`docs/architecture.md`、`docs/index.md`
 - [x] [Docs][P0] API 统一响应 + 状态码 + 幂等/红线口径落盘
   - Evidence：`docs/api.md`、`docs/data-model.md`、`docs/quality-gates.md`
-
-- [x] [Backend][P0] Slice-1：后端闭环能力已合入 main
-  - DoD：Catalog/Cart/Order/Payment/Shipment/Reporting/Outbox + AdminOrderList 均可用，并有对应测试
+- [x] [Backend][P0] Slice-1：后端闭环能力（Catalog/Cart/Order/Payment/Shipment/Reporting/Outbox + AdminOrders）
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`

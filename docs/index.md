@@ -12,6 +12,41 @@
 ## MVP（最小可演示闭环）
 注册/登录 → 浏览/搜索商品 → 加购 → 创建订单（幂等）→ 模拟支付成功（幂等）→ 管理端发货 → 用户端订单状态/发货信息可见 → 邮件确认（MailHog 可见）→ 管理端销售统计有数据
 
+## 5 分钟演示（Slice-1）
+前置：确保 `docker`、`node`、`npm` 已安装；端口默认：后端 8080，Customer 5173，Admin 5174，MailHog 8025。
+
+1) 启动依赖（MySQL + MailHog）
+- `docker compose up -d`
+- 打开 MailHog：`http://localhost:8025`
+
+2) 启动后端（dev）
+- `SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`
+
+3) 启动前端（两个工程）
+- Customer：`cd frontend-customer && npm install && npm run dev`
+- Admin：`cd frontend-admin && npm install && npm run dev`
+- 若后端不在 `8080`：可用 `VITE_PROXY_TARGET=http://localhost:<port>` 或 `VITE_API_BASE_URL=http://localhost:<port>` 启动前端对齐。
+
+4) Admin：商品准备
+- 用管理员账号登录（默认见下文“默认账号”）
+- 进入“商品管理”创建一个商品（确保 `status=ON_SALE` 且 `stock>0`）
+
+5) Customer：下单与支付（mock）
+- 注册/登录一个普通用户
+- 浏览商品 → 加入购物车 → 去结算 → 下单（页面会自动生成并展示 `Idempotency-Key`；重复点击提交不应生成新订单）
+- 在订单详情创建支付单 → 点击“模拟支付确认”（订单应变为 `PAID`）
+
+6) Admin：发货（幂等）
+- 进入“订单列表”找到该订单，点击“发货”
+- 重复点击“发货”不应重复创建 shipment（幂等）；未支付订单发货应提示失败（409）
+
+7) Customer：查发货 + 邮件检查点
+- 回到 Customer 订单详情刷新：应可查询到发货信息
+- MailHog 中应出现“已发货”邮件（Outbox）
+
+8) Admin：销售报表
+- 进入“销售报表”，选择日期范围（含今天），应看到订单数/销售额
+
 ## 运行方式（Docker 优先）
 本项目目标为 Spring Boot + MySQL + Docker；建议用 Docker Compose 起基础依赖（MySQL、MailHog），后端/前端可本地或容器化运行。
 
