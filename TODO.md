@@ -4,7 +4,7 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: main
-- NextRole: Architect
+- NextRole: Reviewer
 - LastUpdated: 2025-12-22
 - ContractSoT: `docs/openapi.yaml`
 - MergePending: （事故恢复）已合入 main：`1b9acfa`（frontend）、`5754ccf`（backend）、`2d5252a`（docs）、`bd107ee`（board）
@@ -16,6 +16,7 @@
     - Admin：`cd frontend-admin && npm install && npm run dev`（默认 `http://localhost:5174`）
     - 若后端不在 `8080`：`VITE_PROXY_TARGET=http://localhost:<port>` 或 `VITE_API_BASE_URL=http://localhost:<port>`
   - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限（见 `docs/workflow.md`）
+  - ReleaseReady: Slice-1 v0.1.0（可打 tag/发布；无需继续推进 Architect 任务）
 
 ## This Week
 - [x] [Frontend][P0] 事故恢复：恢复 `frontend-customer/` 与 `frontend-admin/`

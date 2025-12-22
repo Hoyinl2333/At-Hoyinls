@@ -37,5 +37,13 @@ build/
 
 .jdk/
 
+# Frontend (Vue/Vite)
+frontend-customer/node_modules/
+frontend-admin/node_modules/
+frontend-customer/dist/
+frontend-admin/dist/
+frontend-customer/.vite/
+frontend-admin/.vite/
+
 ### MY_DOCS ###
 docs/my_docs
