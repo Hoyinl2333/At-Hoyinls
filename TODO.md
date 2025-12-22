@@ -4,7 +4,7 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: main
-- NextRole: Reviewer
+- NextRole: Architect
 - LastUpdated: 2025-12-22
 - ContractSoT: `docs/openapi.yaml`
 - MergePending: （事故恢复）已合入 main：`1b9acfa`（frontend）、`5754ccf`（backend）、`2d5252a`（docs）、`bd107ee`（board）
@@ -16,9 +16,24 @@
     - Admin：`cd frontend-admin && npm install && npm run dev`（默认 `http://localhost:5174`）
     - 若后端不在 `8080`：`VITE_PROXY_TARGET=http://localhost:<port>` 或 `VITE_API_BASE_URL=http://localhost:<port>`
   - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限（见 `docs/workflow.md`）
-  - ReleaseReady: Slice-1 v0.1.0（可打 tag/发布；无需继续推进 Architect 任务）
+  - ReleaseReady: Slice-1 v0.1.0（功能演示已具备；但“公开 GitHub + 云部署”仍需 docs/公开面整理，见 This Week）
 
 ## This Week
+- [ ] [Docs][P0] 公共 GitHub 公开面整理（移除内部 prompt/交接物）
+  - Evidence（当前存在且被跟踪）：`docs/prompt/*.prompt.md`、`NextUserPrompt.md`
+  - DoD：
+    - `docs/prompt/` 不出现在 public main（迁移到仓库外或私有仓库；至少从本仓库删除）
+    - `NextUserPrompt.md` 不作为公共交接物：改为 `NextUserPrompt.template.md`（可公开模板）+ `.gitignore` 忽略本机 `NextUserPrompt.md`
+    - 修复断链：`docs/index.md` 当前引用 `docs/my_docs/prompt_engineering.md`，但 `docs/my_docs` 被忽略；公开版应移除该链接或提供公开替代文档
+  - Related docs：`docs/index.md`、`docs/workflow.md`
+
+- [ ] [Docs][P0] 云服务器部署文档最小集（README + 部署指引）
+  - DoD：
+    - 新增根目录 `README.md`：项目介绍、文档导航、本地启动、回归点（引用 `docs/quality-gates.md`）、契约 SoT（`docs/openapi.yaml`）
+    - 新增 `docs/deploy-vps.md`（或同等命名）：前端静态部署（Nginx）+ 后端部署（Java 21 或容器化）+ 必要 env（含 `JWT_SECRET`）+ MySQL/Flyway 说明
+    - 提供 `.env.example`（不要提交真实 `.env`/密钥/服务器地址到 GitHub）
+  - Related docs：`docs/index.md`、`docs/quality-gates.md`、`docs/doc-update-policy.md`
+
 - [x] [Frontend][P0] 事故恢复：恢复 `frontend-customer/` 与 `frontend-admin/`
   - DoD：
     - `frontend-customer/` 与 `frontend-admin/` 存在且被 git 跟踪（避免再次“目录消失”）
