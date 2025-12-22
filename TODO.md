@@ -7,7 +7,7 @@
 - NextRole: Reviewer
 - LastUpdated: 2025-12-22
 - ContractSoT: `docs/openapi.yaml`
-- MergePending: Frontend Slice-1（Customer + Admin）PR（由维护者手动合并）
+- MergePending: （事故恢复）Frontend 目录在 main 被误删；需要恢复并复检
 - Verification (latest):
   - 依赖：`docker compose up -d`
   - 后端：`./mvnw test`；`SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`
@@ -18,9 +18,11 @@
   - Codex CLI 备注：在 sandbox 下运行 `./mvnw test` 可能因 Mockito/ByteBuddy attach 权限受限而失败；需要批准权限（见 `docs/workflow.md`）
 
 ## This Week
-- [ ] [Frontend][P0] Slice-1：合入 Frontend PR 到 main（由维护者执行）
+- [ ] [Frontend][P0] 事故恢复：恢复 `frontend-customer/` 与 `frontend-admin/`
   - DoD：
-    - `frontend-customer/` 与 `frontend-admin/` 出现在 `main`
+    - `frontend-customer/` 与 `frontend-admin/` 存在且被 git 跟踪（避免再次“目录消失”）
+    - Customer：`cd frontend-customer && npm install && npm run dev` 可启动（默认 `http://localhost:5173`）
+    - Admin：`cd frontend-admin && npm install && npm run dev` 可启动（默认 `http://localhost:5174`）
     - 按 `docs/quality-gates.md` 的 “Frontend UI 回归点（Slice-1）” 可逐条复检
     - `docs/index.md` 的 “5 分钟演示（Slice-1）” 与实际 UI 行为一致（端口/入口/检查点）
   - Related docs：`docs/index.md`、`docs/quality-gates.md`、`docs/openapi.yaml`
@@ -28,6 +30,19 @@
 - [x] [Docs][P1] Slice-1：联调演示脚本固化
   - DoD：在 `docs/index.md` 补 5 分钟演示步骤（含默认账号、MailHog 检查点）
   - Evidence：`docs/index.md`（5 分钟演示 Slice-1）
+  - Related docs：`docs/index.md`、`docs/quality-gates.md`
+
+- [x] [Backend][P0] 修复启动缺表：Flyway 补偿迁移 `cart_item`
+  - DoD：
+    - `SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run` 不再报 `missing table cart_item`
+    - MySQL 中存在 `cart_item` 表，且 `flyway_schema_history` 记录了新增版本
+  - Evidence：
+    - 迁移：`src/main/resources/db/migration/V3__create_cart_item.sql`
+    - 启动引导：`src/main/java/com/ho/hoecommerce/config/FlywayBootstrapConfig.java`
+  - Verify：
+    - `docker compose up -d`
+    - `SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`
+    - `mysql -h 127.0.0.1 -P 3306 -u hoe -phoe -e "SHOW TABLES LIKE 'cart_item'; SELECT version,description FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 5;"`
   - Related docs：`docs/index.md`、`docs/quality-gates.md`
 
 ## In Progress
@@ -49,4 +64,3 @@
   - Evidence：`docs/api.md`、`docs/data-model.md`、`docs/quality-gates.md`
 - [x] [Backend][P0] Slice-1：后端闭环能力（Catalog/Cart/Order/Payment/Shipment/Reporting/Outbox + AdminOrders）
   - Related docs：`docs/openapi.yaml`、`docs/quality-gates.md`
-

@@ -21,6 +21,7 @@
 
 2) 启动后端（dev）
 - `SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`
+  - 若遇 Hibernate schema validate 缺表（例如 `missing table cart_item`）：先确认已拉取最新迁移并重启；课程演示可直接 `docker compose down -v` 清库重来
 
 3) 启动前端（两个工程）
 - Customer：`cd frontend-customer && npm install && npm run dev`
