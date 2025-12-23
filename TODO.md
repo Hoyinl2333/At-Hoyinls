@@ -4,7 +4,7 @@
 
 ## Status（每次交接必须更新）
 - CurrentBranch: feat/demo-prd
-- NextRole: Reviewer
+- NextRole: Frontend
 - LastUpdated: 2025-12-23
 - ContractSoT: `docs/openapi.yaml`
 - Verification (latest):
