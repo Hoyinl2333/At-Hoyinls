@@ -27,10 +27,16 @@
 - 约束：`UNIQUE(user_id, product_id)`
 - 索引建议：`idx_cart_user(user_id)`
 
+### address
+- 字段：`id, user_id, receiver_name, receiver_phone, province, city, district, detail, postal_code, is_default, created_at, updated_at`
+- 约束：用户资源，仅本人可读写；默认地址由业务保证“每用户最多 1 个”
+- 索引建议：`idx_address_user(user_id)`，`idx_address_user_default(user_id, is_default)`
+
 ### order / order_item
-- `order` 字段：`id, order_no, user_id, status, total_amount, pay_amount, idempotency_key, paid_at, shipped_at, completed_at, canceled_at, created_at, updated_at`
+- `order` 字段：`id, order_no, user_id, status, total_amount, pay_amount, idempotency_key, address_id, shipping_* 快照, remark, paid_at, shipped_at, completed_at, canceled_at, created_at, updated_at`
   - 约束：`order_no UNIQUE`；`idempotency_key UNIQUE`（允许 NULL）
   - 索引建议：`idx_order_user(user_id, status, created_at)`，`idx_order_status(status, created_at)`
+- 订单地址快照：下单时从 `address` 读取并写入 `order.shipping_*`（地址后续修改/删除不影响历史订单展示）
 - `order_item` 字段：`id, order_id, product_id, product_name_snapshot, unit_price_snapshot, quantity, line_amount`
   - 索引建议：`idx_order_item_order(order_id)`
 - 快照策略：下单时固化商品名称/单价，避免商品改价影响历史订单
