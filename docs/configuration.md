@@ -43,4 +43,4 @@
   - `catalog@hoe.com`：`ROLE_STAFF_CATALOG`
   - `order@hoe.com`：`ROLE_STAFF_ORDER`
   - `analyst@hoe.com`：`ROLE_ANALYST`
-  - `marketing@hoe.com`：`ROLE_STAFF_MARKETING`
+  - 说明：本期 P0 仅启用上述 3 个子角色；营销相关角色与能力后续再引入

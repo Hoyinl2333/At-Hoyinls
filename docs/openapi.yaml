@@ -168,7 +168,6 @@ components:
         - ROLE_ADMIN
         - ROLE_STAFF_CATALOG
         - ROLE_STAFF_ORDER
-        - ROLE_STAFF_MARKETING
         - ROLE_ANALYST
 
     RoleListResponse:
@@ -281,7 +280,6 @@ components:
         district: { type: string, maxLength: 64 }
         detail: { type: string, maxLength: 255 }
         postalCode: { type: string, maxLength: 32, nullable: true }
-        isDefault: { type: boolean, nullable: true }
 
     AddressResponse:
       type: object
@@ -669,6 +667,7 @@ paths:
     post:
       tags: [Address]
       summary: 新增收货地址
+      description: "默认地址需调用 `POST /api/v1/addresses/{id}/default` 设置（本接口不接收 isDefault）。"
       requestBody:
         required: true
         content:
@@ -693,6 +692,7 @@ paths:
     put:
       tags: [Address]
       summary: 修改收货地址（需所有权校验）
+      description: "默认地址需调用 `POST /api/v1/addresses/{id}/default` 设置（本接口不接收 isDefault）。"
       parameters:
         - name: id
           in: path
