@@ -1,54 +1,88 @@
-# Docker 部署（VPS / demo profile）
+# Docker 部署（VPS｜demo profile）
 
-## 部署目标（demo）
-在 VPS 上无需 `dev` profile，也能走通闭环：下单 → 模拟支付确认 → 发货 → 邮件（MailHog）→ 报表。
+目标：在 VPS 上通过 Docker Compose 启动演示环境（Customer + Admin + API + MySQL + MailHog），并可通过浏览器访问。
 
-安全约束：
-- `demo`：允许 seed 管理员 + mock 支付确认（课程演示用）。
-- `prod`/默认：必须禁用 mock 支付确认、必须禁用自动 seed（避免公开环境越权风险）。
-
-## 文件清单
-- `Dockerfile`：后端（Java 21，构建 jar + 运行）
-- `deploy/nginx.conf`：Nginx 静态托管（Customer `/`、Admin `/admin/`）+ 反代 `/api/`
-- `deploy/nginx.Dockerfile`：构建并打包双前端产物到同一个 Nginx 镜像
-- `docker-compose.prod.yml`：mysql + backend + nginx + mailhog（demo）
-- `.env.example`：环境变量示例（不含真实密钥）
-
-## 一键启动（推荐）
-1) 配置环境变量（必须）
-- `cp .env.example .env`
-- 编辑 `.env`：
-  - `JWT_SECRET`：必填（长随机串）
-  - `MYSQL_ROOT_PASSWORD`：必填
-  - `SPRING_PROFILES_ACTIVE=demo`：演示用
-
-2) 启动（构建并运行）
-- `docker compose -f docker-compose.prod.yml up -d --build`
-
-3) 访问入口
+## 访问入口
 - Customer：`http://<VPS_IP>/`
 - Admin：`http://<VPS_IP>/admin/`
-- Swagger：`http://<VPS_IP>/swagger-ui.html`
-- MailHog：`http://<VPS_IP>:8025`
+- Swagger UI：`http://<VPS_IP>/swagger-ui.html`（Nginx 反代到后端）
+- MailHog：`http://<VPS_IP>:8025`（演示用）
 
-## 演示闭环（demo profile）
-按仓库根目录 `README.md` 的 “5 分钟演示（本地）” 走；差异点：
-- 后端 profile 使用 `demo`（compose 已设置）
-- 模拟支付确认可用（仅 `demo`/`dev` 且 `app.mock.enabled=true`）
+## 安全说明
+- `demo`：允许 seed 管理员 + mock 支付确认（课程演示用）。
+- `prod`/默认：必须禁用 mock 支付确认、必须禁用自动 seed（避免公开环境越权风险）。
+- 默认只配置 HTTP（80）。如果服务器开放了 443，但未配置证书/HTTPS，浏览器访问 `https://<VPS_IP>` 会失败。
 
-## 部署前检查清单
-- 端口：
-  - `HTTP_PORT`（默认 80）：对外开放
-  - `BACKEND_PORT`（默认 8080）：可选（若只走 Nginx，可不对外开放）
-  - `MAIL_WEB_PORT`（默认 8025）：可选（只用于演示看邮件）
-  - `MYSQL_PORT`（默认 3306）：建议仅内网，不对公网开放
-- Flyway：
-  - 首次启动应创建 `flyway_schema_history` 并迁移到最新版本
-- 回滚（课程场景）：
-  - `docker compose -f docker-compose.prod.yml down`
-  - 清库重来（会丢数据）：`docker compose -f docker-compose.prod.yml down -v`
+## 前置条件（服务器）
+### 端口
+- 必须：`80`
+- 可选：`8025`（MailHog）
+- 可选：`8080`（直连后端；非必须）
+- 不建议：`3306` 对公网开放（尽量只内网）
+
+### 依赖
+- Docker + Docker Compose Plugin（`docker compose`）
+- Git
+
+## 部署步骤
+在服务器上执行：
+
+1) 拉代码
+```bash
+git clone https://github.com/Hoyinl2333/ho-ecommerce.git
+cd ho-ecommerce
+```
+
+2) 配置环境变量
+```bash
+cp .env.example .env
+nano .env
+```
+必填：
+- `JWT_SECRET`（建议使用长随机串）
+- `MYSQL_ROOT_PASSWORD`
+
+推荐：
+- `SPRING_PROFILES_ACTIVE=demo`
+
+3) 启动（首次构建镜像可能需要较长时间）
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml ps
+```
+
+## 验证与排障（最小集）
+1) 确认容器状态
+```bash
+docker compose -f docker-compose.prod.yml ps
+```
+预期：`mysql` / `backend` / `nginx` / `mailhog` 都是 `Up`。
+
+2) 在服务器本机发起请求（排除公网/防火墙因素）
+```bash
+curl -I http://127.0.0.1/ | head
+curl -I http://127.0.0.1/swagger-ui.html | head
+```
+预期：第一条返回 `200`；第二条通常返回 `302`（跳转到 `/swagger-ui/index.html`）。
+
+3) 查看日志
+```bash
+docker logs --tail=200 hoe-nginx
+docker logs --tail=200 hoe-backend
+```
+
+## 回滚/清理（课程演示用）
+- 停止并保留数据：
+```bash
+docker compose -f docker-compose.prod.yml down
+```
+- 停止并清库重来（会丢数据）：
+```bash
+docker compose -f docker-compose.prod.yml down -v
+```
 
 ## Nginx 路由约定
-- `GET /`：Customer SPA（静态）
-- `GET /admin/`：Admin SPA（静态）
-- `/api/**`：反代到后端容器 `backend:8080`
+- `/`：Customer SPA
+- `/admin/`：Admin SPA
+- `/api/**`：反代到后端
+- `/swagger-ui.html`、`/swagger-ui/*`、`/v3/api-docs`：反代到后端
