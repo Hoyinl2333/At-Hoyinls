@@ -35,6 +35,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      mailhog:
+        condition: service_started
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
       MYSQL_HOST: mysql
@@ -61,4 +63,3 @@ services:
 
 volumes:
   hoe_mysql_data:
-
