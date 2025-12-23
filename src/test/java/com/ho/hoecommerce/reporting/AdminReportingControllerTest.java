@@ -71,5 +71,20 @@ class AdminReportingControllerTest {
                 .andExpect(jsonPath("$.code").value("OK"))
                 .andExpect(jsonPath("$.data.items[0].orderCount").value(1));
     }
+
+    @Test
+    void report_analyst_ok() throws Exception {
+        org.mockito.Mockito.when(salesReportService.report(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new SalesReportResponse(List.of(new SalesReportItem(LocalDate.parse("2025-12-01"), 1, BigDecimal.ONE))));
+
+        mockMvc.perform(get("/api/v1/admin/reports/sales")
+                        .param("from", "2025-12-01")
+                        .param("to", "2025-12-01")
+                        .with(jwt().jwt(j -> j.subject("2").claim("roles", List.of("ROLE_ANALYST")))
+                                .authorities(new SimpleGrantedAuthority("ROLE_ANALYST"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.items[0].orderCount").value(1));
+    }
 }
 

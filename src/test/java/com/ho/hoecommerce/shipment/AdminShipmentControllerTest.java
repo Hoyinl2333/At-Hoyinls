@@ -77,6 +77,26 @@ class AdminShipmentControllerTest {
     }
 
     @Test
+    void ship_staffOrder_created_then_ok() throws Exception {
+        ShipmentResponse response = new ShipmentResponse("O123", ShipmentStatus.SHIPPED, "C", "T1");
+        org.mockito.Mockito.when(shipmentService.adminShip(org.mockito.ArgumentMatchers.eq("O123"), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new ShipmentService.ShipResult(true, response))
+                .thenReturn(new ShipmentService.ShipResult(false, response));
+
+        mockMvc.perform(post("/api/v1/admin/orders/O123/ship")
+                        .with(jwt().jwt(j -> j.subject("2").claim("roles", List.of("ROLE_STAFF_ORDER")))
+                                .authorities(new SimpleGrantedAuthority("ROLE_STAFF_ORDER"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.orderNo").value("O123"));
+
+        mockMvc.perform(post("/api/v1/admin/orders/O123/ship")
+                        .with(jwt().jwt(j -> j.subject("2").claim("roles", List.of("ROLE_STAFF_ORDER")))
+                                .authorities(new SimpleGrantedAuthority("ROLE_STAFF_ORDER"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.orderNo").value("O123"));
+    }
+
+    @Test
     void ship_unpaid_conflict_409() throws Exception {
         org.mockito.Mockito.when(shipmentService.adminShip(org.mockito.ArgumentMatchers.eq("O123"), org.mockito.ArgumentMatchers.any()))
                 .thenThrow(new ConflictException(ErrorCode.BIZ_ORDER_STATE_INVALID, "order state invalid"));
@@ -88,4 +108,3 @@ class AdminShipmentControllerTest {
                 .andExpect(jsonPath("$.code").value("BIZ_ORDER_STATE_INVALID"));
     }
 }
-

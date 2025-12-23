@@ -65,5 +65,18 @@ class AdminOrderControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("OK"));
     }
-}
 
+    @Test
+    void listOrders_staffOrder_ok() throws Exception {
+        org.mockito.Mockito.when(adminOrderService.list(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+                        org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new PageOrderSummary(List.of(), 1, 20, 0));
+
+        mockMvc.perform(get("/api/v1/admin/orders")
+                        .with(jwt().jwt(j -> j.subject("2").claim("roles", List.of("ROLE_STAFF_ORDER")))
+                                .authorities(new SimpleGrantedAuthority("ROLE_STAFF_ORDER"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("OK"));
+    }
+}

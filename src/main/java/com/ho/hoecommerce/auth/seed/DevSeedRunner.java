@@ -48,6 +48,10 @@ public class DevSeedRunner implements ApplicationRunner {
 
         RoleEntity roleUser = ensureRole(RoleCodes.ROLE_USER);
         RoleEntity roleAdmin = ensureRole(RoleCodes.ROLE_ADMIN);
+        RoleEntity roleStaffCatalog = ensureRole(RoleCodes.ROLE_STAFF_CATALOG);
+        RoleEntity roleStaffOrder = ensureRole(RoleCodes.ROLE_STAFF_ORDER);
+        RoleEntity roleStaffMarketing = ensureRole(RoleCodes.ROLE_STAFF_MARKETING);
+        RoleEntity roleAnalyst = ensureRole(RoleCodes.ROLE_ANALYST);
 
         userRepository.findByEmail(seedProperties.adminEmail()).ifPresentOrElse(
                 existing -> log.info("seed admin exists: {}", existing.getEmail()),
@@ -61,6 +65,29 @@ public class DevSeedRunner implements ApplicationRunner {
                     admin.getRoles().add(roleAdmin);
                     userRepository.save(admin);
                     log.info("seed admin created: {}", admin.getEmail());
+                }
+        );
+
+        seedStaffUser("catalog@hoe.com", "catalog", roleUser, roleStaffCatalog);
+        seedStaffUser("order@hoe.com", "order", roleUser, roleStaffOrder);
+        seedStaffUser("analyst@hoe.com", "analyst", roleUser, roleAnalyst);
+        seedStaffUser("marketing@hoe.com", "marketing", roleUser, roleStaffMarketing);
+    }
+
+    private void seedStaffUser(String email, String nickname, RoleEntity... roles) {
+        userRepository.findByEmail(email).ifPresentOrElse(
+                existing -> log.info("seed staff exists: {}", existing.getEmail()),
+                () -> {
+                    UserEntity user = new UserEntity();
+                    user.setEmail(email);
+                    user.setPasswordHash(passwordEncoder.encode(seedProperties.adminPassword()));
+                    user.setStatus(UserStatus.ACTIVE);
+                    user.setNickname(nickname);
+                    for (RoleEntity role : roles) {
+                        user.getRoles().add(role);
+                    }
+                    userRepository.save(user);
+                    log.info("seed staff created: {}", user.getEmail());
                 }
         );
     }
