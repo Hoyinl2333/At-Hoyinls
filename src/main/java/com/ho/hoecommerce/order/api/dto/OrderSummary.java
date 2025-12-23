@@ -8,7 +8,10 @@ public record OrderSummary(
         String orderNo,
         OrderStatus status,
         BigDecimal payAmount,
-        Instant createdAt
+        Instant createdAt,
+        Instant paidAt,
+        Instant shippedAt,
+        Instant completedAt,
+        Instant canceledAt
 ) {
 }
-

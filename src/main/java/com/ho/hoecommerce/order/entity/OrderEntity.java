@@ -47,6 +47,33 @@ public class OrderEntity {
     @Column(name = "idempotency_key", unique = true)
     private String idempotencyKey;
 
+    @Column(name = "address_id")
+    private Long addressId;
+
+    @Column(name = "shipping_receiver_name", length = 64)
+    private String shippingReceiverName;
+
+    @Column(name = "shipping_receiver_phone", length = 32)
+    private String shippingReceiverPhone;
+
+    @Column(name = "shipping_province", length = 64)
+    private String shippingProvince;
+
+    @Column(name = "shipping_city", length = 64)
+    private String shippingCity;
+
+    @Column(name = "shipping_district", length = 64)
+    private String shippingDistrict;
+
+    @Column(name = "shipping_detail", length = 255)
+    private String shippingDetail;
+
+    @Column(name = "shipping_postal_code", length = 32)
+    private String shippingPostalCode;
+
+    @Column(name = "remark", length = 200)
+    private String remark;
+
     @Column(name = "paid_at")
     private Instant paidAt;
 
@@ -117,6 +144,78 @@ public class OrderEntity {
         this.idempotencyKey = idempotencyKey;
     }
 
+    public Long getAddressId() {
+        return addressId;
+    }
+
+    public void setAddressId(Long addressId) {
+        this.addressId = addressId;
+    }
+
+    public String getShippingReceiverName() {
+        return shippingReceiverName;
+    }
+
+    public void setShippingReceiverName(String shippingReceiverName) {
+        this.shippingReceiverName = shippingReceiverName;
+    }
+
+    public String getShippingReceiverPhone() {
+        return shippingReceiverPhone;
+    }
+
+    public void setShippingReceiverPhone(String shippingReceiverPhone) {
+        this.shippingReceiverPhone = shippingReceiverPhone;
+    }
+
+    public String getShippingProvince() {
+        return shippingProvince;
+    }
+
+    public void setShippingProvince(String shippingProvince) {
+        this.shippingProvince = shippingProvince;
+    }
+
+    public String getShippingCity() {
+        return shippingCity;
+    }
+
+    public void setShippingCity(String shippingCity) {
+        this.shippingCity = shippingCity;
+    }
+
+    public String getShippingDistrict() {
+        return shippingDistrict;
+    }
+
+    public void setShippingDistrict(String shippingDistrict) {
+        this.shippingDistrict = shippingDistrict;
+    }
+
+    public String getShippingDetail() {
+        return shippingDetail;
+    }
+
+    public void setShippingDetail(String shippingDetail) {
+        this.shippingDetail = shippingDetail;
+    }
+
+    public String getShippingPostalCode() {
+        return shippingPostalCode;
+    }
+
+    public void setShippingPostalCode(String shippingPostalCode) {
+        this.shippingPostalCode = shippingPostalCode;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
+
     public Instant getPaidAt() {
         return paidAt;
     }
@@ -171,4 +270,3 @@ public class OrderEntity {
         updatedAt = Instant.now();
     }
 }
-

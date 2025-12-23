@@ -1,5 +1,7 @@
 package com.ho.hoecommerce.order.service;
 
+import com.ho.hoecommerce.address.entity.AddressEntity;
+import com.ho.hoecommerce.address.repo.AddressRepository;
 import com.ho.hoecommerce.cart.entity.CartItemEntity;
 import com.ho.hoecommerce.cart.repo.CartItemRepository;
 import com.ho.hoecommerce.catalog.entity.ProductEntity;
@@ -12,6 +14,8 @@ import com.ho.hoecommerce.common.exception.ForbiddenException;
 import com.ho.hoecommerce.common.exception.NotFoundException;
 import com.ho.hoecommerce.common.id.NoGenerator;
 import com.ho.hoecommerce.common.security.CurrentUser;
+import com.ho.hoecommerce.order.api.dto.CreateOrderRequest;
+import com.ho.hoecommerce.order.api.dto.OrderAddressSnapshot;
 import com.ho.hoecommerce.order.api.dto.OrderDetail;
 import com.ho.hoecommerce.order.api.dto.OrderItemSnapshot;
 import com.ho.hoecommerce.order.api.dto.OrderSummary;
@@ -42,28 +46,38 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
+    private final AddressRepository addressRepository;
 
     public OrderService(
             CartItemRepository cartItemRepository,
             ProductRepository productRepository,
             OrderRepository orderRepository,
-            OrderItemRepository orderItemRepository
+            OrderItemRepository orderItemRepository,
+            AddressRepository addressRepository
     ) {
         this.cartItemRepository = cartItemRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
+        this.addressRepository = addressRepository;
     }
 
     @Transactional
-    public CreateOrderResult createFromCart(CurrentUser user, String idempotencyKey) {
+    public CreateOrderResult createFromCart(CurrentUser user, String idempotencyKey, CreateOrderRequest request) {
+        if (request.addressId() == null) {
+            throw new BadRequestException("addressId required");
+        }
+
         OrderEntity existing = orderRepository.findByUserIdAndIdempotencyKey(user.id(), idempotencyKey).orElse(null);
         if (existing != null) {
+            if (existing.getAddressId() != null && existing.getAddressId() != request.addressId()) {
+                throw new ConflictException(ErrorCode.BIZ_IDEMPOTENCY_CONFLICT, "idempotency key conflict");
+            }
             return new CreateOrderResult(false, toSummary(existing));
         }
 
         try {
-            return doCreateFromCart(user, idempotencyKey);
+            return doCreateFromCart(user, idempotencyKey, request.addressId(), request.remark());
         } catch (DataIntegrityViolationException ex) {
             OrderEntity byKey = orderRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
             if (byKey == null) {
@@ -72,11 +86,20 @@ public class OrderService {
             if (byKey.getUserId() != user.id()) {
                 throw new ConflictException(ErrorCode.BIZ_IDEMPOTENCY_CONFLICT, "idempotency key conflict");
             }
+            if (byKey.getAddressId() != null && byKey.getAddressId() != request.addressId()) {
+                throw new ConflictException(ErrorCode.BIZ_IDEMPOTENCY_CONFLICT, "idempotency key conflict");
+            }
             return new CreateOrderResult(false, toSummary(byKey));
         }
     }
 
-    private CreateOrderResult doCreateFromCart(CurrentUser user, String idempotencyKey) {
+    private CreateOrderResult doCreateFromCart(CurrentUser user, String idempotencyKey, long addressId, String remark) {
+        AddressEntity address = addressRepository.findById(addressId)
+                .orElseThrow(() -> new BadRequestException("addressId invalid"));
+        if (address.getUserId() != user.id()) {
+            throw new ForbiddenException("forbidden");
+        }
+
         List<CartItemEntity> cartItems = cartItemRepository.findByUserId(user.id());
         if (cartItems.isEmpty()) {
             throw new BadRequestException("cart is empty");
@@ -111,6 +134,15 @@ public class OrderService {
         order.setTotalAmount(total);
         order.setPayAmount(total);
         order.setIdempotencyKey(idempotencyKey);
+        order.setAddressId(address.getId());
+        order.setShippingReceiverName(address.getReceiverName());
+        order.setShippingReceiverPhone(address.getReceiverPhone());
+        order.setShippingProvince(address.getProvince());
+        order.setShippingCity(address.getCity());
+        order.setShippingDistrict(address.getDistrict());
+        order.setShippingDetail(address.getDetail());
+        order.setShippingPostalCode(address.getPostalCode());
+        order.setRemark(remark);
         OrderEntity saved = orderRepository.save(order);
 
         for (CartItemEntity ci : cartItems) {
@@ -162,7 +194,19 @@ public class OrderService {
                         i.getLineAmount()
                 ))
                 .toList();
-        return new OrderDetail(order.getOrderNo(), order.getStatus(), order.getPayAmount(), order.getCreatedAt(), items);
+        return new OrderDetail(
+                order.getOrderNo(),
+                order.getStatus(),
+                order.getPayAmount(),
+                order.getCreatedAt(),
+                order.getPaidAt(),
+                order.getShippedAt(),
+                order.getCompletedAt(),
+                order.getCanceledAt(),
+                items,
+                toAddressSnapshot(order),
+                order.getRemark()
+        );
     }
 
     @Transactional
@@ -180,8 +224,50 @@ public class OrderService {
         orderRepository.save(order);
     }
 
+    @Transactional
+    public void confirmReceipt(CurrentUser user, String orderNo, String idempotencyKey) {
+        OrderEntity order = orderRepository.findByOrderNo(orderNo)
+                .orElseThrow(() -> new NotFoundException("order not found"));
+        if (order.getUserId() != user.id()) {
+            throw new ForbiddenException("forbidden");
+        }
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            return;
+        }
+        if (order.getStatus() != OrderStatus.SHIPPED) {
+            throw new ConflictException(ErrorCode.BIZ_ORDER_STATE_INVALID, "order state invalid");
+        }
+        order.setStatus(OrderStatus.COMPLETED);
+        order.setCompletedAt(Instant.now());
+        orderRepository.save(order);
+    }
+
     private static OrderSummary toSummary(OrderEntity order) {
-        return new OrderSummary(order.getOrderNo(), order.getStatus(), order.getPayAmount(), order.getCreatedAt());
+        return new OrderSummary(
+                order.getOrderNo(),
+                order.getStatus(),
+                order.getPayAmount(),
+                order.getCreatedAt(),
+                order.getPaidAt(),
+                order.getShippedAt(),
+                order.getCompletedAt(),
+                order.getCanceledAt()
+        );
+    }
+
+    private static OrderAddressSnapshot toAddressSnapshot(OrderEntity order) {
+        if (order.getShippingReceiverName() == null) {
+            return null;
+        }
+        return new OrderAddressSnapshot(
+                order.getAddressId(),
+                order.getShippingReceiverName(),
+                order.getShippingReceiverPhone(),
+                order.getShippingProvince(),
+                order.getShippingCity(),
+                order.getShippingDistrict(),
+                order.getShippingDetail(),
+                order.getShippingPostalCode()
+        );
     }
 }
-

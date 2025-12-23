@@ -10,7 +10,12 @@ public record OrderDetail(
         OrderStatus status,
         BigDecimal payAmount,
         Instant createdAt,
-        List<OrderItemSnapshot> items
+        Instant paidAt,
+        Instant shippedAt,
+        Instant completedAt,
+        Instant canceledAt,
+        List<OrderItemSnapshot> items,
+        OrderAddressSnapshot shippingAddress,
+        String remark
 ) {
 }
-
