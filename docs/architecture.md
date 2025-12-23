@@ -31,8 +31,15 @@
 - JWT 无状态鉴权：`Authorization: Bearer <token>`
 - 角色：
   - `ROLE_USER`：顾客端 API（购物车/下单/支付/查询）
-  - `ROLE_ADMIN`：管理端 API（商品管理/订单管理/发货/报表）
+  - `ROLE_ADMIN`：管理端全权限（超集角色）
+  - 子角色（用于演示 RBAC 边界）：
+    - `ROLE_STAFF_CATALOG`：商品管理
+    - `ROLE_STAFF_ORDER`：订单/发货
+    - `ROLE_ANALYST`：报表只读
 - 管理员来源：初始化种子数据（不开放注册），避免权限绕过
+- 契约口径：
+  - 管理端接口在 `docs/openapi.yaml` 中使用 `x-roles` 标注“允许访问的角色集合”；拥有 `ROLE_ADMIN` 视为允许访问所有 `x-roles` 标注的接口
+  - 登录接口返回的 `roles` 数组（见 `POST /api/v1/auth/login`）应与 JWT 的 roles claim 保持一致，供前端菜单/路由守卫使用
 
 ## 订单状态机（强约束）
 - OrderStatus：`CREATED` → `PAID` → `SHIPPED` → `COMPLETED`

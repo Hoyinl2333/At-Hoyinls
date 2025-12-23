@@ -2,6 +2,11 @@ openapi: 3.0.3
 info:
   title: HoECommerce API
   version: v1
+  description: |
+    约定：
+    - 管理端接口的权限以 `x-roles` 为准：表示允许访问的角色集合；当前用户拥有其中任意一个角色即可访问。
+    - `ROLE_ADMIN` 视为超集角色：拥有 `ROLE_ADMIN` 的用户可访问所有 `x-roles` 标注的管理端接口。
+    - `POST /api/v1/auth/login` 的响应 `data.roles` 为角色数组（字符串，形如 `ROLE_STAFF_ORDER`），该数组应与 JWT 的 roles claim 保持一致；前端可据此做菜单与路由守卫。
 servers:
   - url: /
 tags:
@@ -344,7 +349,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/OrderSummary"
         - type: object
-          required: [items]
+          required: [items, shippingAddress]
           properties:
             items:
               type: array
@@ -352,7 +357,6 @@ components:
             shippingAddress:
               allOf:
                 - $ref: "#/components/schemas/OrderAddressSnapshot"
-              nullable: true
             remark: { type: string, nullable: true }
 
     PageOrderSummary:
