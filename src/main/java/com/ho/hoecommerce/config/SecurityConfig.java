@@ -1,5 +1,6 @@
 package com.ho.hoecommerce.config;
 
+import com.ho.hoecommerce.auth.model.RoleCodes;
 import com.ho.hoecommerce.common.security.RestAccessDeniedHandler;
 import com.ho.hoecommerce.common.security.RestAuthenticationEntryPoint;
 import java.nio.charset.StandardCharsets;
@@ -48,7 +49,11 @@ public class SecurityConfig {
         http.authorizeHttpRequests(registry -> registry
                 .requestMatchers(PERMIT_ALL).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/products", "/api/v1/products/**").permitAll()
-                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/admin/roles", "/api/v1/admin/users/**").hasAuthority(RoleCodes.ROLE_ADMIN)
+                .requestMatchers("/api/v1/admin/products/**").hasAnyAuthority(RoleCodes.ROLE_ADMIN, RoleCodes.ROLE_STAFF_CATALOG)
+                .requestMatchers("/api/v1/admin/orders/**").hasAnyAuthority(RoleCodes.ROLE_ADMIN, RoleCodes.ROLE_STAFF_ORDER)
+                .requestMatchers("/api/v1/admin/reports/**").hasAnyAuthority(RoleCodes.ROLE_ADMIN, RoleCodes.ROLE_ANALYST)
+                .requestMatchers("/api/v1/admin/**").hasAuthority(RoleCodes.ROLE_ADMIN)
                 .anyRequest().authenticated()
         );
         http.oauth2ResourceServer(oauth2 -> oauth2

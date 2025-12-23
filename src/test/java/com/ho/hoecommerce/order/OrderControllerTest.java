@@ -15,6 +15,7 @@ import com.ho.hoecommerce.common.trace.TraceIdFilter;
 import com.ho.hoecommerce.config.OpenApiConfig;
 import com.ho.hoecommerce.config.SecurityConfig;
 import com.ho.hoecommerce.order.api.OrderController;
+import com.ho.hoecommerce.order.api.dto.CreateOrderRequest;
 import com.ho.hoecommerce.order.api.dto.OrderSummary;
 import com.ho.hoecommerce.order.model.OrderStatus;
 import com.ho.hoecommerce.order.service.OrderService;
@@ -62,22 +63,39 @@ class OrderControllerTest {
 
     @Test
     void createOrder_idempotent_201_then_200_sameOrderNo() throws Exception {
-        OrderSummary summary = new OrderSummary("O123", OrderStatus.CREATED, BigDecimal.valueOf(10), Instant.parse("2025-12-21T00:00:00Z"));
-        org.mockito.Mockito.when(orderService.createFromCart(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq("k")))
+        OrderSummary summary = new OrderSummary(
+                "O123",
+                OrderStatus.CREATED,
+                BigDecimal.valueOf(10),
+                Instant.parse("2025-12-21T00:00:00Z"),
+                null,
+                null,
+                null,
+                null
+        );
+        org.mockito.Mockito.when(orderService.createFromCart(
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.eq("k"),
+                        org.mockito.ArgumentMatchers.any(CreateOrderRequest.class)
+                ))
                 .thenReturn(new OrderService.CreateOrderResult(true, summary))
                 .thenReturn(new OrderService.CreateOrderResult(false, summary));
 
         mockMvc.perform(post("/api/v1/orders")
                         .with(jwt().jwt(j -> j.subject("1").claim("email", "u@hoe.com").claim("roles", List.of("ROLE_USER")))
                                 .authorities(new SimpleGrantedAuthority("ROLE_USER")))
-                        .header("Idempotency-Key", "k"))
+                        .header("Idempotency-Key", "k")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"addressId\":1}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.orderNo").value("O123"));
 
         mockMvc.perform(post("/api/v1/orders")
                         .with(jwt().jwt(j -> j.subject("1").claim("email", "u@hoe.com").claim("roles", List.of("ROLE_USER")))
                                 .authorities(new SimpleGrantedAuthority("ROLE_USER")))
-                        .header("Idempotency-Key", "k"))
+                        .header("Idempotency-Key", "k")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"addressId\":1}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.orderNo").value("O123"));
     }
@@ -94,5 +112,17 @@ class OrderControllerTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("BIZ_ORDER_STATE_INVALID"));
     }
-}
 
+    @Test
+    void confirmReceipt_invalidState_409() throws Exception {
+        org.mockito.Mockito.doThrow(new ConflictException(ErrorCode.BIZ_ORDER_STATE_INVALID, "order state invalid"))
+                .when(orderService)
+                .confirmReceipt(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq("O123"), org.mockito.ArgumentMatchers.any());
+
+        mockMvc.perform(post("/api/v1/orders/O123/confirm-receipt")
+                        .with(jwt().jwt(j -> j.subject("1").claim("email", "u@hoe.com").claim("roles", List.of("ROLE_USER")))
+                                .authorities(new SimpleGrantedAuthority("ROLE_USER"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("BIZ_ORDER_STATE_INVALID"));
+    }
+}

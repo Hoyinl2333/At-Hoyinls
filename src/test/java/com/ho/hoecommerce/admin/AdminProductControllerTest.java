@@ -70,4 +70,18 @@ class AdminProductControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.code").value("OK"));
     }
+
+    @Test
+    void createProduct_staffCatalog_created() throws Exception {
+        mockMvc.perform(post("/api/v1/admin/products")
+                        .with(jwt().jwt(j -> j
+                                .subject("2")
+                                .claim("email", "catalog@hoe.com")
+                                .claim("roles", List.of("ROLE_STAFF_CATALOG")))
+                                .authorities(new SimpleGrantedAuthority("ROLE_STAFF_CATALOG")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"p\",\"price\":1,\"stock\":1,\"status\":\"ON_SALE\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value("OK"));
+    }
 }

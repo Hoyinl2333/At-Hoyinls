@@ -51,3 +51,6 @@ docs/my_docs
 agent/
 AGENTS.md
 NextUserPrompt.md
+
+# Deprecated board file name (do not use; board lives in AGENTS.md)
+TODO.md

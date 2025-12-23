@@ -11,7 +11,7 @@
   - 部署方式见 `docs/deploy-docker.md`
 - 默认/`prod`：上线部署使用
   - 必须禁用“模拟支付确认”
-  - 不应自动创建管理员账号（避免公开环境产生越权风险）
+  - 不应自动创建管理员/子角色账号（避免公开环境产生越权风险）
 
 ## 环境变量（常用）
 以下变量名与默认值以 `.env.example` 与 `docker-compose.prod.yml` 为准（Docker 部署时优先）。
@@ -35,3 +35,12 @@
 
 ## 配置建议
 - 公网演示：优先使用同域部署（Nginx 统一静态托管 + `/api/` 反代），避免浏览器 CORS 配置复杂化（见 `docs/deploy-docker.md`）。
+
+## demo/dev 账号（seed）
+当 `app.seed.enabled=true`（默认在 `dev`/`demo` 打开）时：
+- 管理员：`app.seed.admin-email` / `app.seed.admin-password`
+- 子角色账号（默认创建；密码同 `admin-password`）：
+  - `catalog@hoe.com`：`ROLE_STAFF_CATALOG`
+  - `order@hoe.com`：`ROLE_STAFF_ORDER`
+  - `analyst@hoe.com`：`ROLE_ANALYST`
+  - 说明：本期 P0 仅启用上述 3 个子角色；营销相关角色与能力后续再引入

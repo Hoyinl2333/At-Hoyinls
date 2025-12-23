@@ -70,6 +70,15 @@ public class AdminOrderService {
     }
 
     private static OrderSummary toSummary(OrderEntity order) {
-        return new OrderSummary(order.getOrderNo(), order.getStatus(), order.getPayAmount(), order.getCreatedAt());
+        return new OrderSummary(
+                order.getOrderNo(),
+                order.getStatus(),
+                order.getPayAmount(),
+                order.getCreatedAt(),
+                order.getPaidAt(),
+                order.getShippedAt(),
+                order.getCompletedAt(),
+                order.getCanceledAt()
+        );
     }
 }

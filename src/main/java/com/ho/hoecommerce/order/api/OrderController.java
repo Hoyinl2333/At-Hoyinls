@@ -3,15 +3,18 @@ package com.ho.hoecommerce.order.api;
 import com.ho.hoecommerce.common.api.ApiResponse;
 import com.ho.hoecommerce.common.security.CurrentUser;
 import com.ho.hoecommerce.common.trace.TraceIdContext;
+import com.ho.hoecommerce.order.api.dto.CreateOrderRequest;
 import com.ho.hoecommerce.order.api.dto.OrderDetail;
 import com.ho.hoecommerce.order.api.dto.OrderSummary;
 import com.ho.hoecommerce.order.api.dto.PageOrderSummary;
 import com.ho.hoecommerce.order.model.OrderStatus;
 import com.ho.hoecommerce.order.service.OrderService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,9 +35,10 @@ public class OrderController {
     @PostMapping("/orders")
     public ResponseEntity<OrderSummary> create(
             @AuthenticationPrincipal Jwt jwt,
-            @RequestHeader("Idempotency-Key") String idempotencyKey
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
+            @Valid @RequestBody CreateOrderRequest request
     ) {
-        OrderService.CreateOrderResult result = orderService.createFromCart(CurrentUser.from(jwt), idempotencyKey);
+        OrderService.CreateOrderResult result = orderService.createFromCart(CurrentUser.from(jwt), idempotencyKey, request);
         if (result.created()) {
             return ResponseEntity.status(HttpStatus.CREATED).body(result.order());
         }
@@ -61,5 +65,14 @@ public class OrderController {
         orderService.cancelMyOrder(CurrentUser.from(jwt), orderNo);
         return ApiResponse.ok(TraceIdContext.currentTraceIdOrNull(), null);
     }
-}
 
+    @PostMapping("/orders/{orderNo}/confirm-receipt")
+    public ApiResponse<Void> confirmReceipt(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable String orderNo,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
+    ) {
+        orderService.confirmReceipt(CurrentUser.from(jwt), orderNo, idempotencyKey);
+        return ApiResponse.ok(TraceIdContext.currentTraceIdOrNull(), null);
+    }
+}
