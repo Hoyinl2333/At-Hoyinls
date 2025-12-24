@@ -18,6 +18,8 @@ import com.ho.hoecommerce.shipment.entity.ShipmentEntity;
 import com.ho.hoecommerce.shipment.model.ShipmentStatus;
 import com.ho.hoecommerce.shipment.repo.ShipmentRepository;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -98,7 +100,12 @@ public class ShipmentService {
     private void enqueueShipmentMail(OrderEntity order, ShipmentEntity shipment) {
         UserEntity user = userRepository.findById(order.getUserId())
                 .orElseThrow(() -> new NotFoundException("user not found"));
-        String payload = "{\"orderNo\":\"" + order.getOrderNo() + "\",\"trackingNo\":\"" + shipment.getTrackingNo() + "\"}";
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("orderNo", order.getOrderNo());
+        payload.put("trackingNo", shipment.getTrackingNo());
+        if (shipment.getCarrier() != null && !shipment.getCarrier().isBlank()) {
+            payload.put("carrier", shipment.getCarrier());
+        }
         emailOutboxService.enqueue(
                 "ORDER_SHIPPED",
                 order.getOrderNo(),
@@ -113,4 +120,3 @@ public class ShipmentService {
         return new ShipmentResponse(orderNo, shipment.getStatus(), shipment.getCarrier(), shipment.getTrackingNo());
     }
 }
-

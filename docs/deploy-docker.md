@@ -33,6 +33,10 @@ git clone https://github.com/Hoyinl2333/ho-ecommerce.git
 cd ho-ecommerce
 ```
 
+说明（强约束）：
+- **服务器只允许部署 `main` 分支**：不要在服务器上 checkout/部署任何 `feat/*` 分支。
+- 代码只用于获取 `docker-compose.prod.yml` 与 `.env.example`；镜像由 GitHub Actions 构建并推送到 Docker Hub。
+
 2) 配置环境变量
 ```bash
 cp .env.example .env
@@ -45,11 +49,20 @@ nano .env
 推荐：
 - `SPRING_PROFILES_ACTIVE=demo`
 
-3) 启动（首次构建镜像可能需要较长时间）
+3) 拉取镜像并启动（推荐：不在服务器构建）
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
+git fetch origin
+git checkout main
+git pull --ff-only
+
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
+
+GitHub Actions 说明：
+- 合并到 `main` 后会触发构建与推送镜像；部署前确保对应 workflow 已成功。
+- 如需强制更新：先 `docker compose pull`，再 `docker compose up -d`（不要 `--build`）。
 
 ## 验证与排障（最小集）
 1) 确认容器状态
@@ -70,6 +83,16 @@ curl -I http://127.0.0.1/swagger-ui.html | head
 docker logs --tail=200 hoe-nginx
 docker logs --tail=200 hoe-backend
 ```
+
+## 服务器“干净状态”检查（部署前必须）
+```bash
+cd ~/ho-ecommerce
+git branch --show-current
+git status --porcelain
+```
+预期：
+- 当前分支为 `main`
+- `git status --porcelain` 无输出（仓库干净；允许存在 `.env` 等 gitignored 文件）
 
 ## 回滚/清理（课程演示用）
 - 停止并保留数据：

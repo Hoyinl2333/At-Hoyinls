@@ -1,6 +1,8 @@
 package com.ho.hoecommerce.payment.service;
 
 import com.ho.hoecommerce.auth.model.RoleCodes;
+import com.ho.hoecommerce.auth.entity.UserEntity;
+import com.ho.hoecommerce.auth.repo.UserRepository;
 import com.ho.hoecommerce.common.api.ErrorCode;
 import com.ho.hoecommerce.common.exception.BadRequestException;
 import com.ho.hoecommerce.common.exception.ConflictException;
@@ -8,6 +10,7 @@ import com.ho.hoecommerce.common.exception.ForbiddenException;
 import com.ho.hoecommerce.common.exception.NotFoundException;
 import com.ho.hoecommerce.common.id.NoGenerator;
 import com.ho.hoecommerce.common.security.CurrentUser;
+import com.ho.hoecommerce.notification.service.EmailOutboxService;
 import com.ho.hoecommerce.order.entity.OrderEntity;
 import com.ho.hoecommerce.order.model.OrderStatus;
 import com.ho.hoecommerce.order.repo.OrderRepository;
@@ -17,6 +20,7 @@ import com.ho.hoecommerce.payment.entity.PaymentEntity;
 import com.ho.hoecommerce.payment.model.PaymentStatus;
 import com.ho.hoecommerce.payment.repo.PaymentRepository;
 import java.time.Instant;
+import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,10 +32,19 @@ public class PaymentService {
 
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
+    private final UserRepository userRepository;
+    private final EmailOutboxService emailOutboxService;
 
-    public PaymentService(OrderRepository orderRepository, PaymentRepository paymentRepository) {
+    public PaymentService(
+            OrderRepository orderRepository,
+            PaymentRepository paymentRepository,
+            UserRepository userRepository,
+            EmailOutboxService emailOutboxService
+    ) {
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
+        this.userRepository = userRepository;
+        this.emailOutboxService = emailOutboxService;
     }
 
     @Transactional
@@ -108,11 +121,29 @@ public class PaymentService {
         order.setPaidAt(Instant.now());
         orderRepository.save(order);
 
+        enqueuePaymentSucceededMail(order, payment);
+
         return toSummary(payment);
+    }
+
+    private void enqueuePaymentSucceededMail(OrderEntity order, PaymentEntity payment) {
+        UserEntity user = userRepository.findById(order.getUserId())
+                .orElseThrow(() -> new NotFoundException("user not found"));
+        emailOutboxService.enqueue(
+                "ORDER_PAID",
+                order.getOrderNo(),
+                user.getEmail(),
+                "付款成功",
+                "payment_succeeded",
+                Map.of(
+                        "orderNo", order.getOrderNo(),
+                        "paymentNo", payment.getPaymentNo(),
+                        "payAmount", order.getPayAmount()
+                )
+        );
     }
 
     private static PaymentSummary toSummary(PaymentEntity payment) {
         return new PaymentSummary(payment.getPaymentNo(), payment.getStatus());
     }
 }
-

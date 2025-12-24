@@ -26,7 +26,15 @@
 - `MYSQL_USER`、`MYSQL_PASSWORD`
 
 ### 邮件（演示默认使用 MailHog）
-- `MAIL_HOST`、`MAIL_PORT`：SMTP 连接信息
+演示默认使用 MailHog；如需 **真实发送邮件**，将 `MAIL_HOST` 指向真实 SMTP 并配置鉴权与发件人信息。
+
+- `APP_PUBLIC_BASE_URL`：邮件中“查看订单”链接的站点根地址（例如 `http://43.136.39.211`）
+- `MAIL_HOST`、`MAIL_PORT`：后端连接的 SMTP 地址/端口（Docker 内默认 `MAIL_HOST=mailhog`；本机直跑后端时通常用 `MAIL_HOST=localhost`）
+- `MAIL_USERNAME`、`MAIL_PASSWORD`：SMTP 账号密码（如不需要可留空）
+- `MAIL_SMTP_AUTH`：是否启用 SMTP AUTH（`true|false`）
+- `MAIL_STARTTLS_ENABLE`：是否启用 STARTTLS（`true|false`）
+- `MAIL_FROM`：发件人地址（部分 SMTP 要求必须与账号/已验证域一致）
+- `MAIL_SMTP_PORT`：MailHog 对宿主机暴露的 SMTP 端口（仅演示需要；与 `MAIL_PORT` 区分）
 - `MAIL_WEB_PORT`：MailHog Web UI 端口（仅演示需要）
 
 ### 端口（Docker / VPS）
