@@ -7,6 +7,8 @@ import com.ho.hoecommerce.cart.repo.CartItemRepository;
 import com.ho.hoecommerce.catalog.entity.ProductEntity;
 import com.ho.hoecommerce.catalog.model.ProductStatus;
 import com.ho.hoecommerce.catalog.repo.ProductRepository;
+import com.ho.hoecommerce.auth.entity.UserEntity;
+import com.ho.hoecommerce.auth.repo.UserRepository;
 import com.ho.hoecommerce.common.api.ErrorCode;
 import com.ho.hoecommerce.common.exception.BadRequestException;
 import com.ho.hoecommerce.common.exception.ConflictException;
@@ -14,6 +16,7 @@ import com.ho.hoecommerce.common.exception.ForbiddenException;
 import com.ho.hoecommerce.common.exception.NotFoundException;
 import com.ho.hoecommerce.common.id.NoGenerator;
 import com.ho.hoecommerce.common.security.CurrentUser;
+import com.ho.hoecommerce.notification.service.EmailOutboxService;
 import com.ho.hoecommerce.order.api.dto.CreateOrderRequest;
 import com.ho.hoecommerce.order.api.dto.OrderAddressSnapshot;
 import com.ho.hoecommerce.order.api.dto.OrderDetail;
@@ -47,19 +50,25 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final AddressRepository addressRepository;
+    private final UserRepository userRepository;
+    private final EmailOutboxService emailOutboxService;
 
     public OrderService(
             CartItemRepository cartItemRepository,
             ProductRepository productRepository,
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
-            AddressRepository addressRepository
+            AddressRepository addressRepository,
+            UserRepository userRepository,
+            EmailOutboxService emailOutboxService
     ) {
         this.cartItemRepository = cartItemRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.addressRepository = addressRepository;
+        this.userRepository = userRepository;
+        this.emailOutboxService = emailOutboxService;
     }
 
     @Transactional
@@ -240,6 +249,21 @@ public class OrderService {
         order.setStatus(OrderStatus.COMPLETED);
         order.setCompletedAt(Instant.now());
         orderRepository.save(order);
+
+        enqueueOrderCompletedMail(order);
+    }
+
+    private void enqueueOrderCompletedMail(OrderEntity order) {
+        UserEntity user = userRepository.findById(order.getUserId())
+                .orElseThrow(() -> new NotFoundException("user not found"));
+        emailOutboxService.enqueue(
+                "ORDER_COMPLETED",
+                order.getOrderNo(),
+                user.getEmail(),
+                "订单已完成",
+                "order_completed",
+                Map.of("orderNo", order.getOrderNo())
+        );
     }
 
     private static OrderSummary toSummary(OrderEntity order) {
