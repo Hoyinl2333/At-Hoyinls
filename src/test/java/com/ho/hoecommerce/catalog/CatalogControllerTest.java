@@ -16,6 +16,7 @@ import com.ho.hoecommerce.common.security.RestAuthenticationEntryPoint;
 import com.ho.hoecommerce.common.trace.TraceIdFilter;
 import com.ho.hoecommerce.config.OpenApiConfig;
 import com.ho.hoecommerce.config.SecurityConfig;
+import com.ho.hoecommerce.customer.service.CustomerEventService;
 import com.ho.hoecommerce.support.WebMvcTestConfig;
 import java.math.BigDecimal;
 import java.util.List;
@@ -45,10 +46,13 @@ class CatalogControllerTest {
     @MockitoBean
     ProductQueryService productQueryService;
 
+    @MockitoBean
+    CustomerEventService customerEventService;
+
     @Test
     void listProducts_anonymous_ok() throws Exception {
         PageProductSummary resp = new PageProductSummary(
-                List.of(new ProductSummary(1L, "p", BigDecimal.valueOf(1.23), 10, ProductStatus.ON_SALE)),
+                List.of(new ProductSummary(1L, "p", BigDecimal.valueOf(1.23), 10, ProductStatus.ON_SALE, null, List.of())),
                 1,
                 20,
                 1
@@ -66,4 +70,3 @@ class CatalogControllerTest {
                 .andExpect(jsonPath("$.data.items[0].id").value(1));
     }
 }
-

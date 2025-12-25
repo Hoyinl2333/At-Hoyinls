@@ -30,7 +30,15 @@ export type LoginRequest = { email: string; password: string };
 export type LoginResponse = { accessToken: string; expiresIn: number; roles: string[] };
 export type MeResponse = { id: number; email: string; roles: string[] };
 
-export type ProductSummary = { id: number; name: string; price: number; stock: number; status: ProductStatus };
+export type ProductSummary = {
+  id: number;
+  name: string;
+  price: number;
+  stock: number;
+  status: ProductStatus;
+  imageUrl?: string | null;
+  tags: string[];
+};
 export type ProductDetail = ProductSummary & { description?: string | null };
 export type PageProductSummary = { items: ProductSummary[]; page: number; size: number; total: number };
 
@@ -60,4 +68,3 @@ export type ShipmentResponse = {
   carrier?: string | null;
   trackingNo?: string | null;
 };
-

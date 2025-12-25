@@ -38,6 +38,12 @@ public class ProductEntity {
     @Column(columnDefinition = "text")
     private String description;
 
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
+    @Column(name = "tags_json", columnDefinition = "text")
+    private String tagsJson;
+
     @Version
     private Long version;
 
@@ -89,6 +95,22 @@ public class ProductEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getTagsJson() {
+        return tagsJson;
+    }
+
+    public void setTagsJson(String tagsJson) {
+        this.tagsJson = tagsJson;
     }
 
     public Long getVersion() {

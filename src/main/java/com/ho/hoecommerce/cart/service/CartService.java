@@ -12,6 +12,7 @@ import com.ho.hoecommerce.common.api.ErrorCode;
 import com.ho.hoecommerce.common.exception.BadRequestException;
 import com.ho.hoecommerce.common.exception.ConflictException;
 import com.ho.hoecommerce.common.security.CurrentUser;
+import com.ho.hoecommerce.customer.service.CustomerEventService;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
@@ -24,10 +25,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class CartService {
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
+    private final CustomerEventService customerEventService;
 
-    public CartService(CartItemRepository cartItemRepository, ProductRepository productRepository) {
+    public CartService(
+            CartItemRepository cartItemRepository,
+            ProductRepository productRepository,
+            CustomerEventService customerEventService
+    ) {
         this.cartItemRepository = cartItemRepository;
         this.productRepository = productRepository;
+        this.customerEventService = customerEventService;
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +93,8 @@ public class CartService {
         }
         item.setQuantity(nextQty);
         cartItemRepository.save(item);
+
+        customerEventService.recordAddToCart(user, product.getId(), request.quantity());
     }
 
     @Transactional
@@ -101,6 +110,8 @@ public class CartService {
                 .orElseThrow(() -> new BadRequestException("cart item not found"));
         item.setQuantity(request.quantity());
         cartItemRepository.save(item);
+
+        customerEventService.recordAddToCart(user, productId, request.quantity());
     }
 
     @Transactional
@@ -108,4 +119,3 @@ public class CartService {
         cartItemRepository.deleteByUserIdAndProductId(user.id(), productId);
     }
 }
-

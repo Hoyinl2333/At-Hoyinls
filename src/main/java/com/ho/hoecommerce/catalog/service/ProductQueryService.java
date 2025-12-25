@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductQueryService {
     private static final Map<String, String> SORT_FIELDS = Map.of(
             "price", "price",
+            "stock", "stock",
             "id", "id",
             "createdAt", "createdAt"
     );
@@ -48,6 +49,8 @@ public class ProductQueryService {
                 product.getPrice(),
                 product.getStock(),
                 product.getStatus(),
+                product.getImageUrl(),
+                ProductTagsCodec.decode(product.getTagsJson()),
                 product.getDescription()
         );
     }
@@ -62,7 +65,14 @@ public class ProductQueryService {
     }
 
     static ProductSummary toProductSummary(ProductEntity p) {
-        return new ProductSummary(p.getId(), p.getName(), p.getPrice(), p.getStock(), p.getStatus());
+        return new ProductSummary(
+                p.getId(),
+                p.getName(),
+                p.getPrice(),
+                p.getStock(),
+                p.getStatus(),
+                p.getImageUrl(),
+                ProductTagsCodec.decode(p.getTagsJson())
+        );
     }
 }
-

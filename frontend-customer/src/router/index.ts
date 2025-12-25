@@ -9,7 +9,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/views/layouts/CustomerLayout.vue"),
     children: [
       { path: "/products", name: "products", component: () => import("@/views/ProductsPage.vue") },
-      { path: "/products/:id", name: "productDetail", component: () => import("@/views/ProductDetailPage.vue") },
+      {
+        path: "/products/:id",
+        name: "productDetail",
+        meta: { requiresAuth: true },
+        component: () => import("@/views/ProductDetailPage.vue")
+      },
       { path: "/cart", name: "cart", meta: { requiresAuth: true }, component: () => import("@/views/CartPage.vue") },
       {
         path: "/checkout",
@@ -45,4 +50,3 @@ router.beforeEach((to) => {
 });
 
 export default router;
-

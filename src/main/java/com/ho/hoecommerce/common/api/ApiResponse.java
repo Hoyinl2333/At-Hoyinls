@@ -13,4 +13,8 @@ public record ApiResponse<T>(
     public static <T> ApiResponse<T> error(String traceId, ErrorCode errorCode, String message) {
         return new ApiResponse<>(errorCode.code(), message, traceId, null);
     }
+
+    public static <T> ApiResponse<T> error(String traceId, ErrorCode errorCode, String message, T data) {
+        return new ApiResponse<>(errorCode.code(), message, traceId, data);
+    }
 }

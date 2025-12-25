@@ -1,7 +1,10 @@
 <template>
   <div class="wrap">
     <el-card class="card">
-      <PageTitle title="管理员登录" subtitle="仅 ROLE_ADMIN 可访问后台接口。" />
+      <div class="brand">
+        <img class="logo" :src="logoUrl" alt="At Hoyinl's" />
+      </div>
+      <PageTitle title="后台登录" subtitle="需要后台角色（ROLE_ADMIN / ROLE_ANALYST / ROLE_STAFF_*）。" />
       <el-form :model="form" :rules="rules" ref="refEl" label-width="80px" @submit.prevent>
         <el-form-item label="邮箱" prop="email">
           <el-input v-model="form.email" autocomplete="email" />
@@ -22,7 +25,7 @@
       />
       <el-alert
         v-if="noAdmin"
-        title="该账号没有管理员权限（ROLE_ADMIN）。"
+        title="该账号没有后台权限（ROLE_ADMIN / ROLE_ANALYST / ROLE_STAFF_*）。"
         type="error"
         show-icon
         :closable="false"
@@ -39,6 +42,7 @@ import type { FormInstance, FormRules } from "element-plus";
 import { showApiError } from "@/shared/http";
 import { useAuthStore } from "@/stores/auth";
 import PageTitle from "@/views/components/PageTitle.vue";
+import logoUrl from "@/assets/brand/logo.png";
 
 const route = useRoute();
 const router = useRouter();
@@ -63,7 +67,7 @@ async function doLogin() {
   noAdmin.value = false;
   try {
     await auth.doLogin(form.email, form.password);
-    if (!auth.isAdmin) {
+    if (!auth.isBackoffice) {
       noAdmin.value = true;
       auth.logout();
       return;
@@ -85,12 +89,21 @@ async function doLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f7fa;
+  background: var(--color-bg);
   padding: 24px 12px;
 }
 .card {
   width: 520px;
   max-width: 100%;
 }
+.brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.logo {
+  height: 34px;
+  width: auto;
+  display: block;
+}
 </style>
-

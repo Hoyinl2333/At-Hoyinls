@@ -10,9 +10,11 @@
 按仓库根目录 `README.md` 的 “5 分钟演示（本地）” 执行，目标是验证整条用户路径可跑通：
 注册/登录 → 浏览商品 → 加购 → 下单 → 模拟支付确认 → 管理端发货 → 邮件可查看 → 报表有数据
 
-### 邮件验证（demo/dev）
-- 若使用 MailHog：打开 `http://localhost:${MAIL_WEB_PORT:-8025}`，确认至少收到 2 封邮件（如“付款成功”“已发货”“订单已完成”），正文包含订单号与“查看订单”链接。
-- 若使用真实 SMTP：使用真实邮箱下单并完成模拟支付确认 / 发货 / 确认收货，确认收件箱收到邮件（允许等待 5–60 秒的 outbox 重试窗口）。
+customer-journey-analytics 额外验证点：
+- Customer：商品列表展示图片/标签；列表“加入购物车”主 CTA 可用
+- Customer：点击邮件/浏览器直达 `/orders/{orderNo}`：未登录跳转登录并回跳；订单不存在显示“订单未找到”并可回商品页
+- Customer：订单状态为 `SHIPPED` 时可“确认收货”，并刷新为 `COMPLETED`
+- Admin：客户管理 → 客户详情 → 事件流水包含 `PRODUCT_VIEW/ADD_TO_CART/ORDER_CREATED/PAYMENT_CONFIRMED/ORDER_COMPLETED`（支持筛选与分页）
 
 ## 冒烟验证（API，可选）
 准备：

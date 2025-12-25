@@ -7,8 +7,6 @@ import com.ho.hoecommerce.cart.repo.CartItemRepository;
 import com.ho.hoecommerce.catalog.entity.ProductEntity;
 import com.ho.hoecommerce.catalog.model.ProductStatus;
 import com.ho.hoecommerce.catalog.repo.ProductRepository;
-import com.ho.hoecommerce.auth.entity.UserEntity;
-import com.ho.hoecommerce.auth.repo.UserRepository;
 import com.ho.hoecommerce.common.api.ErrorCode;
 import com.ho.hoecommerce.common.exception.BadRequestException;
 import com.ho.hoecommerce.common.exception.ConflictException;
@@ -16,7 +14,6 @@ import com.ho.hoecommerce.common.exception.ForbiddenException;
 import com.ho.hoecommerce.common.exception.NotFoundException;
 import com.ho.hoecommerce.common.id.NoGenerator;
 import com.ho.hoecommerce.common.security.CurrentUser;
-import com.ho.hoecommerce.notification.service.EmailOutboxService;
 import com.ho.hoecommerce.order.api.dto.CreateOrderRequest;
 import com.ho.hoecommerce.order.api.dto.OrderAddressSnapshot;
 import com.ho.hoecommerce.order.api.dto.OrderDetail;
@@ -28,6 +25,7 @@ import com.ho.hoecommerce.order.entity.OrderItemEntity;
 import com.ho.hoecommerce.order.model.OrderStatus;
 import com.ho.hoecommerce.order.repo.OrderItemRepository;
 import com.ho.hoecommerce.order.repo.OrderRepository;
+import com.ho.hoecommerce.customer.service.CustomerEventService;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -50,8 +48,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final AddressRepository addressRepository;
-    private final UserRepository userRepository;
-    private final EmailOutboxService emailOutboxService;
+    private final CustomerEventService customerEventService;
 
     public OrderService(
             CartItemRepository cartItemRepository,
@@ -59,16 +56,14 @@ public class OrderService {
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
             AddressRepository addressRepository,
-            UserRepository userRepository,
-            EmailOutboxService emailOutboxService
+            CustomerEventService customerEventService
     ) {
         this.cartItemRepository = cartItemRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.addressRepository = addressRepository;
-        this.userRepository = userRepository;
-        this.emailOutboxService = emailOutboxService;
+        this.customerEventService = customerEventService;
     }
 
     @Transactional
@@ -86,7 +81,11 @@ public class OrderService {
         }
 
         try {
-            return doCreateFromCart(user, idempotencyKey, request.addressId(), request.remark());
+            CreateOrderResult result = doCreateFromCart(user, idempotencyKey, request.addressId(), request.remark());
+            if (result.created()) {
+                customerEventService.recordOrderCreated(user, result.order().orderNo());
+            }
+            return result;
         } catch (DataIntegrityViolationException ex) {
             OrderEntity byKey = orderRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
             if (byKey == null) {
@@ -250,20 +249,7 @@ public class OrderService {
         order.setCompletedAt(Instant.now());
         orderRepository.save(order);
 
-        enqueueOrderCompletedMail(order);
-    }
-
-    private void enqueueOrderCompletedMail(OrderEntity order) {
-        UserEntity user = userRepository.findById(order.getUserId())
-                .orElseThrow(() -> new NotFoundException("user not found"));
-        emailOutboxService.enqueue(
-                "ORDER_COMPLETED",
-                order.getOrderNo(),
-                user.getEmail(),
-                "订单已完成",
-                "order_completed",
-                Map.of("orderNo", order.getOrderNo())
-        );
+        customerEventService.recordOrderCompleted(user, orderNo);
     }
 
     private static OrderSummary toSummary(OrderEntity order) {

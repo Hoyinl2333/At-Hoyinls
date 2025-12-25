@@ -8,12 +8,39 @@ const routes: RouteRecordRaw[] = [
   {
     path: "/admin",
     component: () => import("@/views/layouts/AdminLayout.vue"),
-    meta: { requiresAdmin: true },
+    meta: { requiresAuth: true },
     children: [
       { path: "", redirect: { name: "adminProducts" } },
-      { path: "products", name: "adminProducts", component: () => import("@/views/AdminProductsPage.vue") },
-      { path: "orders", name: "adminOrders", component: () => import("@/views/AdminOrdersPage.vue") },
-      { path: "reports/sales", name: "adminSalesReport", component: () => import("@/views/AdminSalesReportPage.vue") }
+      {
+        path: "products",
+        name: "adminProducts",
+        meta: { requiredRoles: ["ROLE_ADMIN", "ROLE_STAFF_CATALOG"] },
+        component: () => import("@/views/AdminProductsPage.vue")
+      },
+      {
+        path: "orders",
+        name: "adminOrders",
+        meta: { requiredRoles: ["ROLE_ADMIN", "ROLE_STAFF_ORDER"] },
+        component: () => import("@/views/AdminOrdersPage.vue")
+      },
+      {
+        path: "customers",
+        name: "adminCustomers",
+        meta: { requiredRoles: ["ROLE_ADMIN", "ROLE_ANALYST"] },
+        component: () => import("@/views/AdminCustomersPage.vue")
+      },
+      {
+        path: "customers/:id",
+        name: "adminCustomerDetail",
+        meta: { requiredRoles: ["ROLE_ADMIN", "ROLE_ANALYST"] },
+        component: () => import("@/views/AdminCustomerDetailPage.vue")
+      },
+      {
+        path: "reports/sales",
+        name: "adminSalesReport",
+        meta: { requiredRoles: ["ROLE_ADMIN", "ROLE_ANALYST"] },
+        component: () => import("@/views/AdminSalesReportPage.vue")
+      }
     ]
   },
   { path: "/:pathMatch(.*)*", name: "notFound", component: () => import("@/views/NotFoundPage.vue") }
@@ -26,12 +53,26 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore();
-  const requiresAdmin = Boolean(to.meta.requiresAdmin);
-  if (requiresAdmin && !auth.isAuthed) {
+  const requiresAuth = Boolean(to.meta.requiresAuth) || Boolean(to.meta.requiredRoles);
+  if (requiresAuth && !auth.isAuthed) {
     return { name: "login", query: { redirect: to.fullPath } };
   }
-  if (requiresAdmin && auth.isAuthed && !auth.isAdmin) {
-    return { name: "forbidden" };
+
+  const requiredRoles = (to.meta.requiredRoles as string[] | undefined) ?? null;
+  if (requiredRoles && requiredRoles.length > 0) {
+    const hasAny = auth.roles.some((r) => requiredRoles.includes(r));
+    if (!hasAny) {
+      if (auth.roles.includes("ROLE_ANALYST") || auth.roles.includes("ROLE_ADMIN")) {
+        return { name: "adminCustomers" };
+      }
+      if (auth.roles.includes("ROLE_STAFF_ORDER")) {
+        return { name: "adminOrders" };
+      }
+      if (auth.roles.includes("ROLE_STAFF_CATALOG")) {
+        return { name: "adminProducts" };
+      }
+      return { name: "forbidden" };
+    }
   }
   return true;
 });

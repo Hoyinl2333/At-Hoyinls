@@ -1,15 +1,19 @@
 <template>
   <div class="wrap">
-    <el-result icon="info" title="页面不存在" sub-title="请检查访问路径。">
-      <template #extra>
-        <el-button type="primary" @click="goHome">返回商品列表</el-button>
-      </template>
-    </el-result>
+    <div class="box">
+      <img :src="iconUrl" class="icon" alt="At Hoyinl's" />
+      <div class="title">页面不存在</div>
+      <div class="sub">请检查访问路径，或返回继续浏览。</div>
+      <div class="actions">
+        <button class="hoe-btn-secondary" type="button" @click="goHome">返回商品列表</button>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import iconUrl from "@/assets/brand/icon.png";
 
 const router = useRouter();
 function goHome() {
@@ -19,7 +23,36 @@ function goHome() {
 
 <style scoped>
 .wrap {
-  padding: 48px 12px;
+  padding: 24px 12px;
+}
+.box {
+  background: var(--color-surface);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  padding: 26px 16px;
+  text-align: center;
+}
+.icon {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+  filter: grayscale(100%);
+  opacity: 0.35;
+}
+.title {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text);
+}
+.sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
 }
 </style>
-
