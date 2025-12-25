@@ -1,5 +1,5 @@
 <template>
-  <div class="title">
+  <div class="title" v-if="title || subtitle">
     <div class="main">{{ title }}</div>
     <div v-if="subtitle" class="sub">{{ subtitle }}</div>
   </div>
@@ -11,17 +11,16 @@ defineProps<{ title: string; subtitle?: string }>();
 
 <style scoped>
 .title {
-  margin: 6px 0 16px;
+  margin: 6px 0 12px;
 }
 .main {
   font-size: 18px;
-  font-weight: 600;
-  color: #303133;
+  font-weight: 700;
+  color: var(--color-text);
 }
 .sub {
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 13px;
-  color: #909399;
+  color: var(--color-text-secondary);
 }
 </style>
-

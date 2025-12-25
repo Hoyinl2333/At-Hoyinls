@@ -26,13 +26,23 @@ export type LoginRequest = { email: string; password: string };
 export type LoginResponse = { accessToken: string; expiresIn: number; roles: string[] };
 export type MeResponse = { id: number; email: string; roles: string[] };
 
-export type ProductSummary = { id: number; name: string; price: number; stock: number; status: ProductStatus };
+export type ProductSummary = {
+  id: number;
+  name: string;
+  price: number;
+  stock: number;
+  status: ProductStatus;
+  imageUrl?: string | null;
+  tags: string[];
+};
 export type PageProductSummary = { items: ProductSummary[]; page: number; size: number; total: number };
 export type UpsertProductRequest = {
   name: string;
   price: number;
   stock: number;
   status: ProductStatus;
+  imageUrl?: string | null;
+  tags: string[];
   description?: string | null;
 };
 
@@ -45,3 +55,23 @@ export type ShipmentResponse = { orderNo: string; status: "CREATED" | "SHIPPED";
 export type SalesReportItem = { date: string; orderCount: number; salesAmount: number };
 export type SalesReportResponse = { items: SalesReportItem[] };
 
+export type CustomerEventType =
+  | "PRODUCT_VIEW"
+  | "ADD_TO_CART"
+  | "ORDER_CREATED"
+  | "PAYMENT_CONFIRMED"
+  | "ORDER_COMPLETED";
+
+export type CustomerSummary = { id: number; email: string; roles: string[]; lastActiveAt?: string | null };
+export type CustomerDetail = { id: number; email: string; roles: string[]; orderCount: number; lastActiveAt?: string | null };
+export type CustomerEvent = {
+  id: number;
+  eventType: CustomerEventType;
+  createdAt: string;
+  productId?: number | null;
+  orderNo?: string | null;
+  paymentNo?: string | null;
+  quantity?: number | null;
+};
+export type PageCustomerSummary = { items: CustomerSummary[]; page: number; size: number; total: number };
+export type PageCustomerEvent = { items: CustomerEvent[]; page: number; size: number; total: number };

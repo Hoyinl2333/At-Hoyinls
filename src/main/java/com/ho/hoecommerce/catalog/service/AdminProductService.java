@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminProductService {
     private static final Map<String, String> SORT_FIELDS = Map.of(
             "price", "price",
+            "stock", "stock",
             "id", "id",
             "createdAt", "createdAt"
     );
@@ -46,6 +47,7 @@ public class AdminProductService {
     public void create(UpsertProductRequest request) {
         ProductEntity p = new ProductEntity();
         apply(p, request);
+        p.setDescription(request.description());
         Instant now = Instant.now();
         p.setCreatedAt(now);
         p.setUpdatedAt(now);
@@ -56,6 +58,9 @@ public class AdminProductService {
     public void update(long id, UpsertProductRequest request) {
         ProductEntity p = productRepository.findById(id).orElseThrow(() -> new NotFoundException("product not found"));
         apply(p, request);
+        if (request.description() != null) {
+            p.setDescription(request.description());
+        }
         productRepository.save(p);
     }
 
@@ -71,7 +76,7 @@ public class AdminProductService {
         p.setPrice(request.price());
         p.setStock(request.stock());
         p.setStatus(request.status());
-        p.setDescription(request.description());
+        p.setImageUrl(request.imageUrl());
+        p.setTagsJson(ProductTagsCodec.encode(request.tags()));
     }
 }
-

@@ -45,6 +45,8 @@ export const api = {
     unwrap<PageOrderSummary>(http().get("/orders", { params })),
   orderDetail: (orderNo: string) => unwrap<OrderDetail>(http().get(`/orders/${orderNo}`)),
   cancelOrder: (orderNo: string) => unwrap<void>(http().post(`/orders/${orderNo}/cancel`)),
+  confirmReceipt: (orderNo: string, idempotencyKey: string) =>
+    unwrap<void>(http().post(`/orders/${orderNo}/confirm-receipt`, {}, { headers: { "Idempotency-Key": idempotencyKey } })),
 
   createPayment: (body: CreatePaymentRequest) => unwrap<PaymentSummary>(http().post("/payments", body)),
   paymentDetail: (paymentNo: string) => unwrap<PaymentSummary>(http().get(`/payments/${paymentNo}`)),

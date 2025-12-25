@@ -34,7 +34,16 @@ build/
 # Local env (compose/app)
 .env
 
+# macOS
+.DS_Store
+
+# Local evidence / scratch
+tmp/
+
 .jdk/
+
+# Runtime-generated OpenAPI export (local compare only; do not commit)
+docs/openapi.runtime.yaml
 
 # Frontend (Vue/Vite)
 frontend-customer/node_modules/

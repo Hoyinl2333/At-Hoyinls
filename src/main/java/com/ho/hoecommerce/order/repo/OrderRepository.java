@@ -18,4 +18,6 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long>, JpaSp
     Page<OrderEntity> findByUserId(long userId, Pageable pageable);
 
     Page<OrderEntity> findByUserIdAndStatus(long userId, OrderStatus status, Pageable pageable);
+
+    long countByUserId(long userId);
 }

@@ -33,7 +33,9 @@ public class SecurityConfig {
     private static final String[] PERMIT_ALL = {
             "/api/v1/auth/register",
             "/api/v1/auth/login",
+            "/v3/api-docs",
             "/v3/api-docs/**",
+            "/v3/api-docs.yaml",
             "/swagger-ui.html",
             "/swagger-ui/**"
     };
@@ -53,6 +55,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/admin/products/**").hasAnyAuthority(RoleCodes.ROLE_ADMIN, RoleCodes.ROLE_STAFF_CATALOG)
                 .requestMatchers("/api/v1/admin/orders/**").hasAnyAuthority(RoleCodes.ROLE_ADMIN, RoleCodes.ROLE_STAFF_ORDER)
                 .requestMatchers("/api/v1/admin/reports/**").hasAnyAuthority(RoleCodes.ROLE_ADMIN, RoleCodes.ROLE_ANALYST)
+                .requestMatchers("/api/v1/admin/customers/**").hasAnyAuthority(RoleCodes.ROLE_ADMIN, RoleCodes.ROLE_ANALYST)
                 .requestMatchers("/api/v1/admin/**").hasAuthority(RoleCodes.ROLE_ADMIN)
                 .anyRequest().authenticated()
         );

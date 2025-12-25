@@ -52,7 +52,7 @@ class AdminProductControllerTest {
                                 .claim("roles", List.of("ROLE_USER")))
                                 .authorities(new SimpleGrantedAuthority("ROLE_USER")))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"p\",\"price\":1,\"stock\":1,\"status\":\"ON_SALE\"}"))
+                        .content("{\"name\":\"p\",\"price\":1,\"stock\":1,\"status\":\"ON_SALE\",\"tags\":[]}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("AUTH_403_FORBIDDEN"));
     }
@@ -66,7 +66,7 @@ class AdminProductControllerTest {
                                 .claim("roles", List.of("ROLE_ADMIN")))
                                 .authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"p\",\"price\":1,\"stock\":1,\"status\":\"ON_SALE\"}"))
+                        .content("{\"name\":\"p\",\"price\":1,\"stock\":1,\"status\":\"ON_SALE\",\"tags\":[]}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.code").value("OK"));
     }
@@ -80,7 +80,7 @@ class AdminProductControllerTest {
                                 .claim("roles", List.of("ROLE_STAFF_CATALOG")))
                                 .authorities(new SimpleGrantedAuthority("ROLE_STAFF_CATALOG")))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"p\",\"price\":1,\"stock\":1,\"status\":\"ON_SALE\"}"))
+                        .content("{\"name\":\"p\",\"price\":1,\"stock\":1,\"status\":\"ON_SALE\",\"tags\":[]}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.code").value("OK"));
     }

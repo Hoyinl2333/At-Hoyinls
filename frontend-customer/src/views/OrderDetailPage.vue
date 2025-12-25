@@ -32,12 +32,18 @@
             :loading="confirming"
             @click="mockConfirm"
           >
-            模拟支付确认（dev-only）
+            模拟支付确认
           </el-button>
 
           <el-popconfirm v-if="order.status === 'CREATED'" title="确认取消该订单？" @confirm="cancel">
             <template #reference>
               <el-button type="danger" plain :loading="canceling">取消订单</el-button>
+            </template>
+          </el-popconfirm>
+
+          <el-popconfirm v-if="order.status === 'SHIPPED'" title="确认已收到商品？" @confirm="confirmReceipt">
+            <template #reference>
+              <el-button type="primary" plain :loading="receiptConfirming">确认收货</el-button>
             </template>
           </el-popconfirm>
 
@@ -67,7 +73,15 @@
         </div>
       </template>
       <template v-else-if="!loading">
-        <el-empty description="订单不存在或无权限访问" />
+        <el-empty v-if="errorState === 'not_found'" description="订单未找到">
+          <el-button type="primary" @click="goProducts">去逛逛商品</el-button>
+        </el-empty>
+        <el-empty v-else-if="errorState === 'forbidden'" description="无权限访问该订单">
+          <el-button type="primary" @click="goOrders">返回订单列表</el-button>
+        </el-empty>
+        <el-empty v-else description="订单加载失败">
+          <el-button type="primary" @click="load">重试</el-button>
+        </el-empty>
       </template>
     </el-card>
   </div>
@@ -93,21 +107,37 @@ const order = ref<OrderDetail | null>(null);
 const payCreating = ref(false);
 const confirming = ref(false);
 const canceling = ref(false);
+const receiptConfirming = ref(false);
 const payment = ref<PaymentSummary | null>(null);
 
 const shipLoading = ref(false);
 const shipment = ref<ShipmentResponse | null>(null);
 const shipmentEmptyHint = ref(false);
+const errorState = ref<"none" | "not_found" | "forbidden" | "unknown">("none");
 
 async function load() {
   loading.value = true;
+  errorState.value = "none";
   try {
     const no = String(route.params.orderNo || "");
+    if (!no) {
+      await router.replace({ name: "orders" });
+      return;
+    }
     order.value = await api.orderDetail(no);
     shipment.value = null;
     shipmentEmptyHint.value = false;
   } catch (e) {
     order.value = null;
+    if (axios.isAxiosError(e) && e.response?.status === 404) {
+      errorState.value = "not_found";
+      return;
+    }
+    if (axios.isAxiosError(e) && e.response?.status === 403) {
+      errorState.value = "forbidden";
+      return;
+    }
+    errorState.value = "unknown";
     showApiError(e, "订单加载失败");
   } finally {
     loading.value = false;
@@ -155,6 +185,24 @@ async function cancel() {
   }
 }
 
+async function confirmReceipt() {
+  if (!order.value) return;
+  receiptConfirming.value = true;
+  try {
+    const key =
+      (typeof crypto !== "undefined" && "randomUUID" in crypto && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : `k_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+    await api.confirmReceipt(order.value.orderNo, key);
+    ElMessage.success("已确认收货");
+    await load();
+  } catch (e) {
+    showApiError(e, "确认收货失败");
+  } finally {
+    receiptConfirming.value = false;
+  }
+}
+
 async function loadShipment() {
   if (!order.value) return;
   shipLoading.value = true;
@@ -177,6 +225,10 @@ function goOrders() {
   void router.push({ name: "orders" });
 }
 
+function goProducts() {
+  void router.push({ name: "products" });
+}
+
 onMounted(() => void load());
 </script>
 
@@ -189,4 +241,3 @@ onMounted(() => void load());
   align-items: center;
 }
 </style>
-

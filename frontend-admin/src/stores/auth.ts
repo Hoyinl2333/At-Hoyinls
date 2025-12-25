@@ -15,6 +15,14 @@ export const useAuthStore = defineStore("auth", {
     isAuthed: (s) => Boolean(s.accessToken),
     roles: (s) => s.me?.roles ?? [],
     isAdmin: (s) => (s.me?.roles ?? []).includes("ROLE_ADMIN"),
+    isBackoffice: (s) => {
+      const roles = s.me?.roles ?? [];
+      return roles.includes("ROLE_ADMIN")
+        || roles.includes("ROLE_ANALYST")
+        || roles.includes("ROLE_STAFF_CATALOG")
+        || roles.includes("ROLE_STAFF_ORDER")
+        || roles.includes("ROLE_STAFF_MARKETING");
+    },
     email: (s) => s.me?.email ?? null
   },
   actions: {

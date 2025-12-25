@@ -9,12 +9,30 @@
           <el-option label="下架" value="OFF_SALE" />
         </el-select>
         <el-button type="primary" :loading="loading" @click="reload">查询</el-button>
-        <el-button type="success" @click="openCreate">新增商品</el-button>
+        <el-button type="primary" @click="openCreate">新增商品</el-button>
       </div>
 
       <el-table v-loading="loading" :data="items" style="width: 100%">
         <el-table-column prop="id" label="ID" width="90" />
+        <el-table-column label="图片" width="90">
+          <template #default="{ row }">
+            <el-image v-if="row.imageUrl" :src="row.imageUrl" fit="cover" style="width: 48px; height: 48px; border-radius: 8px">
+              <template #error>
+                <div class="imgFallback">—</div>
+              </template>
+            </el-image>
+            <div v-else class="imgFallback">—</div>
+          </template>
+        </el-table-column>
         <el-table-column prop="name" label="商品" min-width="240" />
+        <el-table-column label="标签" min-width="180">
+          <template #default="{ row }">
+            <div class="tags" v-if="row.tags && row.tags.length > 0">
+              <el-tag v-for="t in row.tags.slice(0, 4)" :key="t" size="small" effect="plain">{{ t }}</el-tag>
+            </div>
+            <span v-else class="muted">—</span>
+          </template>
+        </el-table-column>
         <el-table-column label="价格" width="120">
           <template #default="{ row }"><MoneyText :value="row.price" /></template>
         </el-table-column>
@@ -60,6 +78,21 @@
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="商品名称" prop="name">
           <el-input v-model="form.name" maxlength="200" />
+        </el-form-item>
+        <el-form-item label="图片URL" prop="imageUrl">
+          <el-input v-model="form.imageUrl" placeholder="https://..." maxlength="500" />
+        </el-form-item>
+        <el-form-item label="标签" prop="tags">
+          <el-select
+            v-model="form.tags"
+            multiple
+            filterable
+            allow-create
+            default-first-option
+            :multiple-limit="10"
+            placeholder="最多 10 个；回车创建"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item label="价格" prop="price">
           <el-input-number v-model="form.price" :min="0" :precision="2" :step="1" />
@@ -113,12 +146,30 @@ const form = reactive<UpsertProductRequest>({
   price: 0,
   stock: 0,
   status: "ON_SALE",
+  imageUrl: null,
+  tags: [],
   description: null
 });
 const formRef = ref<FormInstance>();
 
 const rules: FormRules = {
   name: [{ required: true, message: "请输入商品名称", trigger: "blur" }],
+  imageUrl: [{ max: 500, message: "图片 URL 最多 500 字", trigger: "blur" }],
+  tags: [
+    {
+      validator: (_rule, value: unknown, cb) => {
+        const tags = Array.isArray(value) ? (value as string[]) : [];
+        if (tags.length > 10) return cb(new Error("标签最多 10 个"));
+        for (const t of tags) {
+          const s = String(t ?? "").trim();
+          if (!s) return cb(new Error("标签不能为空"));
+          if (s.length > 20) return cb(new Error("标签最多 20 字符"));
+        }
+        return cb();
+      },
+      trigger: "change"
+    }
+  ],
   price: [{ required: true, message: "请输入价格", trigger: "change" }],
   stock: [{ required: true, message: "请输入库存", trigger: "change" }],
   status: [{ required: true, message: "请选择状态", trigger: "change" }]
@@ -147,6 +198,8 @@ function resetForm() {
   form.price = 0;
   form.stock = 0;
   form.status = "ON_SALE";
+  form.imageUrl = null;
+  form.tags = [];
   form.description = null;
 }
 
@@ -163,6 +216,8 @@ function openEdit(row: ProductSummary) {
   form.price = row.price;
   form.stock = row.stock;
   form.status = row.status;
+  form.imageUrl = row.imageUrl ?? null;
+  form.tags = row.tags ?? [];
   form.description = null;
   dialogTitle.value = `编辑商品 #${row.id}`;
   dialogOpen.value = true;
@@ -218,5 +273,23 @@ onMounted(() => void reload());
 .empty {
   padding: 24px 0;
 }
+.imgFallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 12px;
+}
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.muted {
+  color: #9ca3af;
+}
 </style>
-

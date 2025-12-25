@@ -10,6 +10,12 @@
 按仓库根目录 `README.md` 的 “5 分钟演示（本地）” 执行，目标是验证整条用户路径可跑通：
 注册/登录 → 浏览商品 → 加购 → 下单 → 模拟支付确认 → 管理端发货 → 邮件可查看 → 报表有数据
 
+customer-journey-analytics 额外验证点：
+- Customer：商品列表展示图片/标签；列表“加入购物车”主 CTA 可用
+- Customer：点击邮件/浏览器直达 `/orders/{orderNo}`：未登录跳转登录并回跳；订单不存在显示“订单未找到”并可回商品页
+- Customer：订单状态为 `SHIPPED` 时可“确认收货”，并刷新为 `COMPLETED`
+- Admin：客户管理 → 客户详情 → 事件流水包含 `PRODUCT_VIEW/ADD_TO_CART/ORDER_CREATED/PAYMENT_CONFIRMED/ORDER_COMPLETED`（支持筛选与分页）
+
 ## 冒烟验证（API，可选）
 准备：
 - `BASE_URL=http://localhost:8080`

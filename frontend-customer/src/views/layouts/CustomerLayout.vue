@@ -1,20 +1,58 @@
 <template>
   <div class="layout">
     <header class="header">
-      <div class="brand" @click="goProducts">HoECommerce</div>
-      <div class="nav">
-        <el-button text @click="goProducts">商品</el-button>
-        <el-button text @click="goCart">购物车</el-button>
-        <el-button text @click="goOrders">订单</el-button>
-      </div>
-      <div class="user">
-        <template v-if="auth.isAuthed">
-          <span class="email">{{ auth.email }}</span>
-          <el-button size="small" @click="logout">退出</el-button>
-        </template>
-        <template v-else>
-          <el-button size="small" type="primary" @click="login">登录</el-button>
-        </template>
+      <div class="headerInner">
+        <div class="left">
+          <div class="brand" @click="goProducts" role="button" tabindex="0">
+            <img class="logo" :src="logoUrl" alt="At Hoyinl's" />
+            <div class="brandText">At Hoyinl's</div>
+          </div>
+          <div class="shipTo" role="button" tabindex="0" @click="goProducts">
+            <div class="pin" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M12 2c-3.31 0-6 2.69-6 6 0 4.2 6 12 6 12s6-7.8 6-12c0-3.31-2.69-6-6-6zm0 8.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 5.5 12 5.5s2.5 1.12 2.5 2.5S13.38 10.5 12 10.5z"
+                />
+              </svg>
+            </div>
+            <div class="shipText">
+              <div class="shipLine1">Deliver to</div>
+              <div class="shipLine2">Beijing</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="search">
+          <input
+            v-model="searchText"
+            class="searchInput"
+            :placeholder="searchPlaceholder"
+            @keydown.enter="doSearch"
+          />
+          <button class="searchBtn" type="button" @click="doSearch">搜索</button>
+        </div>
+
+        <div class="headerNav">
+          <button class="navItem" type="button" @click="goAccount">
+            <div class="navLine1">{{ auth.isAuthed ? "Hi, " + (auth.email ?? "Customer") : "Hi, Sign in" }}</div>
+            <div class="navLine2">Account</div>
+          </button>
+          <button class="navItem cart" type="button" @click="goCart">
+            <div class="cartIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM7.16 14h9.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 21.07 5H6.21L5.27 2H1v2h3l3.6 7.59-1.35 2.44C5.52 15.37 6.48 17 8 17h12v-2H8l1.16-2z"
+                />
+              </svg>
+            </div>
+            <div class="navLine2">Cart</div>
+          </button>
+          <button v-if="auth.isAuthed" class="navItem" type="button" @click="logout">
+            <div class="navLine2">Sign out</div>
+          </button>
+        </div>
       </div>
     </header>
     <main class="content">
@@ -24,12 +62,27 @@
 </template>
 
 <script setup lang="ts">
-import { useRouter } from "vue-router";
+import { ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { ElMessageBox } from "element-plus";
 import { useAuthStore } from "@/stores/auth";
+import logoUrl from "@/assets/brand/logo.png";
 
+const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+
+const searchPlaceholder = "搜索 At Hoyinl's 精选商品...";
+const searchText = ref("");
+
+watch(
+  () => route.query.q,
+  (q) => {
+    const text = typeof q === "string" ? q : "";
+    if (searchText.value !== text) searchText.value = text;
+  },
+  { immediate: true }
+);
 
 function goProducts() {
   void router.push({ name: "products" });
@@ -40,12 +93,31 @@ function goCart() {
 function goOrders() {
   void router.push({ name: "orders" });
 }
-function login() {
-  void router.push({ name: "login" });
+function goAccount() {
+  if (auth.isAuthed) {
+    void router.push({ name: "orders" });
+    return;
+  }
+  void router.push({ name: "login", query: { redirect: route.fullPath } });
+}
+
+function doSearch() {
+  const q = searchText.value.trim();
+  void router.push({
+    name: "products",
+    query: {
+      ...(q ? { q } : {}),
+      sort: typeof route.query.sort === "string" ? route.query.sort : undefined
+    }
+  });
 }
 
 async function logout() {
-  await ElMessageBox.confirm("确认退出登录？", "退出登录", { confirmButtonText: "退出", cancelButtonText: "取消", type: "warning" });
+  await ElMessageBox.confirm("Sign out of your account?", "Sign out", {
+    confirmButtonText: "Sign out",
+    cancelButtonText: "Cancel",
+    type: "warning"
+  });
   auth.logout();
   await router.push({ name: "products" });
 }
@@ -54,39 +126,183 @@ async function logout() {
 <style scoped>
 .layout {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: var(--color-bg);
 }
 .header {
-  height: 56px;
-  display: flex;
+  background: var(--color-primary);
+  color: #fff;
+}
+.headerInner {
+  height: 60px;
+  display: grid;
+  grid-template-columns: 380px 1fr 260px;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px;
-  background: #fff;
-  border-bottom: 1px solid #e4e7ed;
+  gap: 14px;
+  padding: 0 14px;
+  max-width: 1400px;
+  margin: 0 auto;
 }
-.brand {
-  font-weight: 700;
-  cursor: pointer;
-}
-.nav {
-  display: flex;
-  gap: 4px;
-}
-.user {
-  margin-left: auto;
+.left {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
-.email {
-  color: #606266;
+.brand {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 2px;
+  gap: 10px;
+}
+.brand:hover {
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+}
+.logo {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+.brandText {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+.shipTo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.shipTo:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.pin {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.95);
+}
+.pin svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+.shipText {
+  line-height: 1.05;
+}
+.shipLine1 {
+  font-size: 11px;
+  opacity: 0.9;
+}
+.shipLine2 {
   font-size: 13px;
+  font-weight: 800;
+}
+.search {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  height: 40px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.searchInput {
+  border: none;
+  outline: none;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--color-text);
+}
+.searchBtn {
+  border: none;
+  cursor: pointer;
+  background: var(--color-search-cta);
+  color: #111;
+  font-weight: 700;
+}
+.searchBtn:hover {
+  filter: brightness(0.97);
+}
+.headerNav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.navItem {
+  color: #fff;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px 8px;
+  border-radius: 2px;
+  text-align: left;
+  line-height: 1.05;
+}
+.navItem:hover {
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+}
+.navLine1 {
+  font-size: 12px;
+  opacity: 0.92;
+  max-width: 190px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.navLine2 {
+  font-size: 13px;
+  font-weight: 700;
+}
+.cart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.cartIcon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cartIcon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
 }
 .content {
-  max-width: 1080px;
-  margin: 16px auto;
-  padding: 0 16px;
+  max-width: 1400px;
+  margin: 14px auto;
+  padding: 0 14px;
+}
+
+@media (max-width: 980px) {
+  .headerInner {
+    grid-template-columns: 320px 1fr 200px;
+  }
+}
+@media (max-width: 720px) {
+  .headerInner {
+    grid-template-columns: 240px 1fr 130px;
+  }
+  .navItem {
+    padding: 8px;
+  }
+  .navLine1 {
+    display: none;
+  }
+  .shipTo {
+    display: none;
+  }
 }
 </style>
-

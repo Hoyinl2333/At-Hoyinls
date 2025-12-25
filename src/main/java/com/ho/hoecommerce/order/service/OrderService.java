@@ -25,6 +25,7 @@ import com.ho.hoecommerce.order.entity.OrderItemEntity;
 import com.ho.hoecommerce.order.model.OrderStatus;
 import com.ho.hoecommerce.order.repo.OrderItemRepository;
 import com.ho.hoecommerce.order.repo.OrderRepository;
+import com.ho.hoecommerce.customer.service.CustomerEventService;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -47,19 +48,22 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final AddressRepository addressRepository;
+    private final CustomerEventService customerEventService;
 
     public OrderService(
             CartItemRepository cartItemRepository,
             ProductRepository productRepository,
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
-            AddressRepository addressRepository
+            AddressRepository addressRepository,
+            CustomerEventService customerEventService
     ) {
         this.cartItemRepository = cartItemRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.addressRepository = addressRepository;
+        this.customerEventService = customerEventService;
     }
 
     @Transactional
@@ -77,7 +81,11 @@ public class OrderService {
         }
 
         try {
-            return doCreateFromCart(user, idempotencyKey, request.addressId(), request.remark());
+            CreateOrderResult result = doCreateFromCart(user, idempotencyKey, request.addressId(), request.remark());
+            if (result.created()) {
+                customerEventService.recordOrderCreated(user, result.order().orderNo());
+            }
+            return result;
         } catch (DataIntegrityViolationException ex) {
             OrderEntity byKey = orderRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
             if (byKey == null) {
@@ -240,6 +248,8 @@ public class OrderService {
         order.setStatus(OrderStatus.COMPLETED);
         order.setCompletedAt(Instant.now());
         orderRepository.save(order);
+
+        customerEventService.recordOrderCompleted(user, orderNo);
     }
 
     private static OrderSummary toSummary(OrderEntity order) {

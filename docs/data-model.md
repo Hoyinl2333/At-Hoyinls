@@ -17,10 +17,11 @@
 - `role(code UNIQUE)`；`user_role(user_id, role_id, UNIQUE(user_id, role_id))`
 
 ### product
-- 字段：`id, name, price, stock, status, version, created_at, updated_at`
+- 字段：`id, name, price, stock, status, description, image_url, tags_json, version, created_at, updated_at`
 - 约束：`stock >= 0`（由代码与更新条件保证）
 - 索引建议：`idx_product_status(status)`，`idx_product_name(name)`（或按需全文索引）
 - 并发写：通过 `version`（乐观锁）或 `stock >= ?` 的条件更新实现防超卖
+- 展示字段：`image_url` 为外链 URL；`tags_json` 存储标签数组（JSON 字符串）
 
 ### cart_item
 - 字段：`id, user_id, product_id, quantity, created_at, updated_at`
@@ -58,6 +59,11 @@
 - 字段：`id, biz_type, biz_id, to_email, subject, template, payload_json, status, retry_count, last_error, created_at, updated_at`
 - 约束：`UNIQUE(biz_type, biz_id, subject)`（避免同一业务重复发同主题邮件）
 - 索引建议：`idx_outbox_status(status, created_at)`
+
+### customer_event
+- 字段：`id, user_id, event_type, product_id, order_no, payment_no, quantity, meta_json, created_at`
+- 约束（去重）：`UNIQUE(event_type, order_no)`、`UNIQUE(event_type, payment_no)`（允许 NULL；用于 `ORDER_CREATED/PAYMENT_CONFIRMED/ORDER_COMPLETED` 幂等）
+- 索引建议：`idx_customer_event_user_created(user_id, created_at, id)`，`idx_customer_event_type_created(event_type, created_at, id)`
 
 ## 一致性策略（事务边界/幂等/回滚）
 - 下单事务：校验购物车与商品 → 扣库存（条件更新/乐观锁）→ 写 `order/order_item` → 清购物车；任一步失败回滚
