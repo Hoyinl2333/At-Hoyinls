@@ -27,9 +27,8 @@ services:
       - "${MAIL_WEB_PORT:-8025}:8025"
 
   backend:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: hoyinl/ho-ecommerce:latest
+    pull_policy: always
     container_name: hoe-backend
     restart: unless-stopped
     depends_on:
@@ -45,15 +44,20 @@ services:
       MYSQL_USER: ${MYSQL_USER:-hoe}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-hoe}
       JWT_SECRET: ${JWT_SECRET}
-      MAIL_HOST: mailhog
-      MAIL_PORT: 1025
+      APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL:-http://localhost}
+      MAIL_HOST: ${MAIL_HOST:-mailhog}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_STARTTLS_ENABLE: ${MAIL_STARTTLS_ENABLE:-false}
+      MAIL_FROM: ${MAIL_FROM:-noreply@hoe.com}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 
   nginx:
-    build:
-      context: .
-      dockerfile: deploy/nginx.Dockerfile
+    image: hoyinl/ho-ecommerce-nginx:latest
+    pull_policy: always
     container_name: hoe-nginx
     restart: unless-stopped
     depends_on:
