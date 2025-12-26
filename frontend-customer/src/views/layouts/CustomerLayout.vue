@@ -143,6 +143,7 @@ async function logout() {
   padding: 0 14px;
   max-width: 1400px;
   margin: 0 auto;
+  position: relative;
 }
 .left {
   display: flex;
@@ -220,6 +221,9 @@ async function logout() {
   width: 100%;
   max-width: 720px;
   justify-self: center;
+  min-width: 0; /* allow shrink inside CSS grid; prevents overlap blocking headerNav clicks */
+  position: relative;
+  z-index: 1;
 }
 .searchInput {
   border: none;
@@ -227,6 +231,7 @@ async function logout() {
   padding: 0 12px;
   font-size: 14px;
   color: var(--color-text);
+  min-width: 0;
 }
 .searchBtn {
   border: none;
@@ -243,6 +248,8 @@ async function logout() {
   justify-content: flex-end;
   gap: 8px;
   min-width: 0;
+  position: relative;
+  z-index: 2;
 }
 .navItem {
   color: #fff;
