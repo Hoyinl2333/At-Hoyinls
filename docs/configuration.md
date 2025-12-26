@@ -32,10 +32,16 @@
 - `MAIL_HOST`、`MAIL_PORT`：后端连接的 SMTP 地址/端口（Docker 内默认 `MAIL_HOST=mailhog`；本机直跑后端时通常用 `MAIL_HOST=localhost`）
 - `MAIL_USERNAME`、`MAIL_PASSWORD`：SMTP 账号密码（如不需要可留空）
 - `MAIL_SMTP_AUTH`：是否启用 SMTP AUTH（`true|false`）
+- `MAIL_SSL_ENABLE`：是否启用 SMTP SSL（implicit SSL，例如 465/部分厂商的 587）（`true|false`）
 - `MAIL_STARTTLS_ENABLE`：是否启用 STARTTLS（`true|false`）
 - `MAIL_FROM`：发件人地址（部分 SMTP 要求必须与账号/已验证域一致）
 - `MAIL_SMTP_PORT`：MailHog 对宿主机暴露的 SMTP 端口（仅演示需要；与 `MAIL_PORT` 区分）
 - `MAIL_WEB_PORT`：MailHog Web UI 端口（仅演示需要）
+
+厂商配置参考：
+- 不同邮件服务商对端口/加密方式要求不同（例如：有的使用 465 SSL，有的使用 587 implicit SSL 或 587 STARTTLS）。建议以服务商文档为准。
+- 例如腾讯云 SMTP 配置说明可参考：
+  - `https://cloud.tencent.com/document/product/1288/47454`
 
 ### 端口（Docker / VPS）
 - `HTTP_PORT`：Nginx 对外端口（默认 80）

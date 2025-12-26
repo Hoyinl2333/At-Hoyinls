@@ -30,6 +30,8 @@ spring:
       mail:
         smtp:
           auth: ${MAIL_SMTP_AUTH:false}
+          ssl:
+            enable: ${MAIL_SSL_ENABLE:false}
           starttls:
             enable: ${MAIL_STARTTLS_ENABLE:false}
 
