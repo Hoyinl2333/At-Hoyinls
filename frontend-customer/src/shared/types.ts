@@ -47,7 +47,19 @@ export type UpdateCartItemRequest = { quantity: number };
 export type CartItem = { productId: number; name: string; unitPrice: number; quantity: number; lineAmount: number };
 export type CartResponse = { items: CartItem[]; totalAmount: number };
 
-export type CreateOrderRequest = { remark?: string | null };
+export type AddressRequest = {
+  receiverName: string;
+  receiverPhone: string;
+  province: string;
+  city: string;
+  district: string;
+  detail: string;
+  postalCode?: string | null;
+};
+export type AddressResponse = AddressRequest & { id: number; isDefault: boolean };
+export type AddressListResponse = { items: AddressResponse[] };
+
+export type CreateOrderRequest = { addressId: number; remark?: string | null };
 export type OrderSummary = { orderNo: string; status: OrderStatus; payAmount: number; createdAt: string };
 export type OrderItemSnapshot = {
   productId: number;

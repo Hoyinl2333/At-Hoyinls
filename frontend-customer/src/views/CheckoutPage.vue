@@ -2,6 +2,38 @@
   <div>
     <PageTitle title="下单" subtitle="从当前购物车创建订单；请求必须携带 Idempotency-Key（幂等键）。" />
     <el-card v-loading="loading">
+      <div class="section-title">收货地址</div>
+      <template v-if="addresses.length > 0">
+        <el-radio-group v-model="selectedAddressId" class="address-list">
+          <el-radio
+            v-for="addr in addresses"
+            :key="addr.id"
+            :value="addr.id"
+            class="address-item"
+          >
+            <div class="addr-main">
+              <span class="addr-name">{{ addr.receiverName }}</span>
+              <span class="addr-phone">{{ addr.receiverPhone }}</span>
+              <el-tag v-if="addr.isDefault" size="small" type="info">默认</el-tag>
+            </div>
+            <div class="addr-detail">
+              {{ addr.province }} {{ addr.city }} {{ addr.district }} {{ addr.detail }}
+              <span v-if="addr.postalCode">（{{ addr.postalCode }}）</span>
+            </div>
+          </el-radio>
+        </el-radio-group>
+        <div class="address-actions">
+          <el-button @click="openAddressDialog">新增地址</el-button>
+        </div>
+      </template>
+      <template v-else-if="!loading">
+        <el-empty description="请先添加收货地址">
+          <el-button type="primary" @click="openAddressDialog">新增地址</el-button>
+        </el-empty>
+      </template>
+
+      <el-divider />
+
       <template v-if="cart && cart.items.length > 0">
         <el-table :data="cart.items" style="width: 100%">
           <el-table-column prop="name" label="商品" min-width="240" />
@@ -18,7 +50,14 @@
         </div>
         <div class="footer">
           <div class="total">应付：<MoneyText :value="cart.totalAmount" /></div>
-          <el-button type="primary" :loading="submitting" @click="submitOrder">提交订单</el-button>
+          <el-button
+            type="primary"
+            :disabled="!selectedAddressId"
+            :loading="submitting"
+            @click="submitOrder"
+          >
+            提交订单
+          </el-button>
           <el-button text @click="resetKey">重置幂等键</el-button>
         </div>
         <el-alert :title="`本次下单 Idempotency-Key：${idempotencyKey}`" type="info" show-icon :closable="false" />
@@ -29,6 +68,36 @@
         </el-empty>
       </template>
     </el-card>
+
+    <el-dialog v-model="addressDialogOpen" title="新增收货地址" width="520px">
+      <el-form :model="addressForm" label-width="92px">
+        <el-form-item label="收件人" required>
+          <el-input v-model="addressForm.receiverName" maxlength="64" />
+        </el-form-item>
+        <el-form-item label="手机号" required>
+          <el-input v-model="addressForm.receiverPhone" maxlength="32" />
+        </el-form-item>
+        <el-form-item label="省份" required>
+          <el-input v-model="addressForm.province" maxlength="64" />
+        </el-form-item>
+        <el-form-item label="城市" required>
+          <el-input v-model="addressForm.city" maxlength="64" />
+        </el-form-item>
+        <el-form-item label="区县" required>
+          <el-input v-model="addressForm.district" maxlength="64" />
+        </el-form-item>
+        <el-form-item label="详细地址" required>
+          <el-input v-model="addressForm.detail" maxlength="255" />
+        </el-form-item>
+        <el-form-item label="邮编">
+          <el-input v-model="addressForm.postalCode" maxlength="32" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="addressDialogOpen = false">取消</el-button>
+        <el-button type="primary" :loading="addressSubmitting" @click="submitAddress">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -38,7 +107,7 @@ import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { api } from "@/api";
 import { showApiError } from "@/shared/http";
-import type { CartResponse } from "@/shared/types";
+import type { AddressRequest, AddressResponse, CartResponse, CreateOrderRequest } from "@/shared/types";
 import MoneyText from "@/views/components/MoneyText.vue";
 import PageTitle from "@/views/components/PageTitle.vue";
 
@@ -49,10 +118,38 @@ const cart = ref<CartResponse | null>(null);
 const remark = ref("");
 const idempotencyKey = ref(generateIdempotencyKey());
 
+const addresses = ref<AddressResponse[]>([]);
+const selectedAddressId = ref<number | null>(null);
+
+const addressDialogOpen = ref(false);
+const addressSubmitting = ref(false);
+const addressForm = ref<AddressRequest>({
+  receiverName: "",
+  receiverPhone: "",
+  province: "",
+  city: "",
+  district: "",
+  detail: "",
+  postalCode: ""
+});
+
 function generateIdempotencyKey() {
   return (typeof crypto !== "undefined" && "randomUUID" in crypto && typeof crypto.randomUUID === "function")
     ? crypto.randomUUID()
     : `k_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+}
+
+function openAddressDialog() {
+  addressForm.value = {
+    receiverName: "",
+    receiverPhone: "",
+    province: "",
+    city: "",
+    district: "",
+    detail: "",
+    postalCode: ""
+  };
+  addressDialogOpen.value = true;
 }
 
 async function loadCart() {
@@ -66,15 +163,58 @@ async function loadCart() {
   }
 }
 
+async function loadAddresses() {
+  try {
+    const res = await api.addresses();
+    addresses.value = res.items;
+    const defaultAddr = res.items.find((a) => a.isDefault);
+    selectedAddressId.value = defaultAddr?.id ?? res.items[0]?.id ?? null;
+  } catch (e) {
+    addresses.value = [];
+    selectedAddressId.value = null;
+    showApiError(e, "地址加载失败");
+  }
+}
+
+async function submitAddress() {
+  addressSubmitting.value = true;
+  try {
+    const created = await api.createAddress(addressForm.value);
+    if (!addresses.value.some((a) => a.isDefault)) {
+      try {
+        await api.setDefaultAddress(created.id);
+      } catch (e) {
+        showApiError(e, "设置默认地址失败");
+      }
+    }
+    addressDialogOpen.value = false;
+    await loadAddresses();
+    selectedAddressId.value = created.id;
+    ElMessage.success("地址已保存");
+  } catch (e) {
+    showApiError(e, "保存地址失败");
+  } finally {
+    addressSubmitting.value = false;
+  }
+}
+
 function resetKey() {
   idempotencyKey.value = generateIdempotencyKey();
   ElMessage.success("已生成新的幂等键");
 }
 
 async function submitOrder() {
+  if (!selectedAddressId.value) {
+    ElMessage.error("请选择收货地址");
+    return;
+  }
   submitting.value = true;
   try {
-    const order = await api.createOrder(idempotencyKey.value, remark.value ? { remark: remark.value } : undefined);
+    const body: CreateOrderRequest = {
+      addressId: selectedAddressId.value,
+      ...(remark.value ? { remark: remark.value } : {})
+    };
+    const order = await api.createOrder(idempotencyKey.value, body);
     ElMessage.success(`下单成功：${order.orderNo}`);
     await router.replace({ name: "orderDetail", params: { orderNo: order.orderNo } });
   } catch (e) {
@@ -88,10 +228,45 @@ function goProducts() {
   void router.push({ name: "products" });
 }
 
-onMounted(() => void loadCart());
+onMounted(() => {
+  void loadCart();
+  void loadAddresses();
+});
 </script>
 
 <style scoped>
+.section-title {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.address-item {
+  padding: 8px 0;
+  align-items: flex-start;
+}
+.addr-main {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.addr-name {
+  font-weight: 700;
+}
+.addr-phone {
+  color: #565959;
+}
+.addr-detail {
+  margin-top: 4px;
+  color: #0f1111;
+}
+.address-actions {
+  margin-top: 8px;
+}
 .remark {
   margin: 12px 0;
 }
