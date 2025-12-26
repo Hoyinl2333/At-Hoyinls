@@ -1,4 +1,4 @@
-# HoECommerce（课程电商演示项目）
+# HoECommerce
 
 ## 项目概览
 可闭环演示的电商平台（Customer + Admin），后端 Spring Boot + MySQL，前端 Vue 3（双前端工程），支持 Docker 一键部署。
@@ -10,11 +10,6 @@
 - 访问说明：站点域名 `hooo.site` 尚未完成备案，**目前只能通过 IP 访问**；备案完成后会切换为域名访问
 - MailHog（仅用于本地/小测试；线上演示部署默认走真实 SMTP）：`http://43.136.39.211:8025`
 - 默认账号（开发/演示）：`admin@hoe.com` / `Admin123!`
-
-邮件收不到的常见原因
-- 注册/登录流程本身不发送“注册确认邮件”（目前只在下单/支付/发货/确认收货等节点发业务通知）。
-- 线上演示部署使用真实 SMTP：发件人地址为 `athoyinls@noreply.hooo.site`（域名可用于发信，即使站点暂不支持域名访问）。
-- 如需本地也发到真实邮箱：在 `.env` 配置 `MAIL_HOST/MAIL_PORT/MAIL_USERNAME/MAIL_PASSWORD/MAIL_SMTP_AUTH/MAIL_SSL_ENABLE/MAIL_STARTTLS_ENABLE/MAIL_FROM` 后重启（详见 `docs/configuration.md`）。
 
 ## 核心功能
 - Customer：浏览/搜索商品、加购、下单、支付确认（demo）、订单详情与确认收货
