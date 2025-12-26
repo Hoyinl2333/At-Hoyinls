@@ -24,6 +24,7 @@
         </el-radio-group>
         <div class="address-actions">
           <el-button @click="openAddressDialog">新增地址</el-button>
+          <el-button @click="openAddressManageDialog">管理地址</el-button>
         </div>
       </template>
       <template v-else-if="!loading">
@@ -98,13 +99,41 @@
         <el-button type="primary" :loading="addressSubmitting" @click="submitAddress">保存</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="addressManageOpen" title="地址管理" width="720px" :close-on-click-modal="false">
+      <el-table :data="addresses" style="width: 100%">
+        <el-table-column label="收件人" min-width="140">
+          <template #default="{ row }">
+            <div style="font-weight: 700">{{ row.receiverName }}</div>
+            <div style="color: var(--color-text-secondary)">{{ row.receiverPhone }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="地址" min-width="320">
+          <template #default="{ row }">
+            {{ row.province }} {{ row.city }} {{ row.district }} {{ row.detail }}
+            <span v-if="row.postalCode">（{{ row.postalCode }}）</span>
+            <el-tag v-if="row.isDefault" size="small" type="info" style="margin-left: 8px">默认</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="220">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="editAddress(row)">编辑</el-button>
+            <el-button link type="danger" @click="removeAddress(row)">删除</el-button>
+            <el-button v-if="!row.isDefault" link @click="makeDefault(row)">设为默认</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <el-button @click="addressManageOpen = false">关闭</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import { api } from "@/api";
 import { showApiError } from "@/shared/http";
 import type { AddressRequest, AddressResponse, CartResponse, CreateOrderRequest } from "@/shared/types";
@@ -122,7 +151,9 @@ const addresses = ref<AddressResponse[]>([]);
 const selectedAddressId = ref<number | null>(null);
 
 const addressDialogOpen = ref(false);
+const addressManageOpen = ref(false);
 const addressSubmitting = ref(false);
+const editingAddressId = ref<number | null>(null);
 const addressForm = ref<AddressRequest>({
   receiverName: "",
   receiverPhone: "",
@@ -149,7 +180,56 @@ function openAddressDialog() {
     detail: "",
     postalCode: ""
   };
+  editingAddressId.value = null;
   addressDialogOpen.value = true;
+}
+
+function openAddressManageDialog() {
+  addressManageOpen.value = true;
+}
+
+function editAddress(addr: AddressResponse) {
+  editingAddressId.value = addr.id;
+  addressForm.value = {
+    receiverName: addr.receiverName,
+    receiverPhone: addr.receiverPhone,
+    province: addr.province,
+    city: addr.city,
+    district: addr.district,
+    detail: addr.detail,
+    postalCode: addr.postalCode ?? ""
+  };
+  addressManageOpen.value = false;
+  addressDialogOpen.value = true;
+}
+
+async function removeAddress(addr: AddressResponse) {
+  await ElMessageBox.confirm("确认删除该地址？", "删除地址", {
+    confirmButtonText: "删除",
+    cancelButtonText: "取消",
+    type: "warning"
+  });
+  try {
+    await api.deleteAddress(addr.id);
+    ElMessage.success("已删除");
+    await loadAddresses();
+    if (selectedAddressId.value === addr.id) {
+      selectedAddressId.value = addresses.value[0]?.id ?? null;
+    }
+  } catch (e) {
+    showApiError(e, "删除失败");
+  }
+}
+
+async function makeDefault(addr: AddressResponse) {
+  try {
+    await api.setDefaultAddress(addr.id);
+    ElMessage.success("已设为默认");
+    await loadAddresses();
+    selectedAddressId.value = addr.id;
+  } catch (e) {
+    showApiError(e, "设置默认失败");
+  }
 }
 
 async function loadCart() {
@@ -179,18 +259,22 @@ async function loadAddresses() {
 async function submitAddress() {
   addressSubmitting.value = true;
   try {
-    const created = await api.createAddress(addressForm.value);
+    const isEdit = editingAddressId.value != null;
+    const saved = isEdit
+      ? await api.updateAddress(editingAddressId.value as number, addressForm.value)
+      : await api.createAddress(addressForm.value);
+
     if (!addresses.value.some((a) => a.isDefault)) {
       try {
-        await api.setDefaultAddress(created.id);
+        await api.setDefaultAddress(saved.id);
       } catch (e) {
         showApiError(e, "设置默认地址失败");
       }
     }
     addressDialogOpen.value = false;
     await loadAddresses();
-    selectedAddressId.value = created.id;
-    ElMessage.success("地址已保存");
+    selectedAddressId.value = saved.id;
+    ElMessage.success(isEdit ? "地址已更新" : "地址已保存");
   } catch (e) {
     showApiError(e, "保存地址失败");
   } finally {

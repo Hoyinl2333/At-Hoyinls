@@ -18,7 +18,7 @@
             </div>
             <div class="shipText">
               <div class="shipLine1">Deliver to</div>
-              <div class="shipLine2">Beijing</div>
+              <div class="shipLine2">{{ deliverTo }}</div>
             </div>
           </div>
         </div>
@@ -71,6 +71,8 @@ import logoUrl from "@/assets/brand/logo.png";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+
+const deliverTo = typeof window !== "undefined" ? window.location.hostname : "—";
 
 const searchPlaceholder = "搜索 At Hoyinl's 精选商品...";
 const searchText = ref("");
@@ -135,7 +137,7 @@ async function logout() {
 .headerInner {
   height: 60px;
   display: grid;
-  grid-template-columns: 380px 1fr 260px;
+  grid-template-columns: 360px 1fr 320px;
   align-items: center;
   gap: 14px;
   padding: 0 14px;
@@ -215,6 +217,9 @@ async function logout() {
   border-radius: 4px;
   overflow: hidden;
   background: #fff;
+  width: 100%;
+  max-width: 720px;
+  justify-self: center;
 }
 .searchInput {
   border: none;
@@ -237,6 +242,7 @@ async function logout() {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  min-width: 0;
 }
 .navItem {
   color: #fff;
@@ -254,7 +260,7 @@ async function logout() {
 .navLine1 {
   font-size: 12px;
   opacity: 0.92;
-  max-width: 190px;
+  max-width: 240px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -288,7 +294,10 @@ async function logout() {
 
 @media (max-width: 980px) {
   .headerInner {
-    grid-template-columns: 320px 1fr 200px;
+    grid-template-columns: 300px 1fr 220px;
+  }
+  .search {
+    max-width: 520px;
   }
 }
 @media (max-width: 720px) {

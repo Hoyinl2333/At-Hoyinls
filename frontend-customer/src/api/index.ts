@@ -44,6 +44,8 @@ export const api = {
 
   addresses: () => unwrap<AddressListResponse>(http().get("/addresses")),
   createAddress: (body: AddressRequest) => unwrap<AddressResponse>(http().post("/addresses", body)),
+  updateAddress: (id: number, body: AddressRequest) => unwrap<AddressResponse>(http().put(`/addresses/${id}`, body)),
+  deleteAddress: (id: number) => unwrap<void>(http().delete(`/addresses/${id}`)),
   setDefaultAddress: (id: number) => unwrap<void>(http().post(`/addresses/${id}/default`)),
 
   createOrder: (idempotencyKey: string, body: CreateOrderRequest) =>
