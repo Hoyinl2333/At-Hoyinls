@@ -7,13 +7,14 @@
 - Customer：`http://43.136.39.211/`
 - Admin：`http://43.136.39.211/admin/`
 - Swagger UI：`http://43.136.39.211/swagger-ui.html`
-- MailHog（demo 默认投递到这里，不会发到真实邮箱）：`http://43.136.39.211:8025`
+- 访问说明：站点域名 `hooo.site` 尚未完成备案，**目前只能通过 IP 访问**；备案完成后会切换为域名访问
+- MailHog（仅用于本地/小测试；线上演示部署默认走真实 SMTP）：`http://43.136.39.211:8025`
 - 默认账号（开发/演示）：`admin@hoe.com` / `Admin123!`
 
-为什么“用真实邮箱注册”收不到消息？
-- 当前演示环境默认使用 MailHog（见上面的链接），订单相关邮件会被“截获”到 MailHog Web UI；不会直接发到你的真实邮箱收件箱。
+邮件收不到的常见原因
 - 注册/登录流程本身不发送“注册确认邮件”（目前只在下单/支付/发货/确认收货等节点发业务通知）。
-- 如需真实发送邮件：在 `.env` 配置 `MAIL_HOST/MAIL_PORT/MAIL_USERNAME/MAIL_PASSWORD/MAIL_SMTP_AUTH/MAIL_STARTTLS_ENABLE/MAIL_FROM` 后重启（详见 `docs/configuration.md`）。
+- 线上演示部署使用真实 SMTP：发件人地址为 `athoyinls@noreply.hooo.site`（域名可用于发信，即使站点暂不支持域名访问）。
+- 如需本地也发到真实邮箱：在 `.env` 配置 `MAIL_HOST/MAIL_PORT/MAIL_USERNAME/MAIL_PASSWORD/MAIL_SMTP_AUTH/MAIL_SSL_ENABLE/MAIL_STARTTLS_ENABLE/MAIL_FROM` 后重启（详见 `docs/configuration.md`）。
 
 ## 核心功能
 - Customer：浏览/搜索商品、加购、下单、支付确认（demo）、订单详情与确认收货
@@ -27,7 +28,7 @@
 - 契约：`docs/openapi.yaml` 为权威来源（路径前缀 `/api/v1`）
 
 ## 5 分钟演示路径
-注册/登录 → 浏览/搜索商品 → 加入购物车 → 下单 → 模拟支付确认 → 管理端发货 → 用户端查看订单/发货信息 → 邮件确认（MailHog）→ 管理端销售统计有数据。
+注册/登录 → 浏览/搜索商品 → 加入购物车 → 下单 → 模拟支付确认 → 管理端发货 → 用户端查看订单/发货信息 → 邮件确认（演示环境走真实 SMTP；本地默认 MailHog）→ 管理端销售统计有数据。
 
 补充验证点见：`docs/testing.md`（包含 `customer-journey-analytics` 额外验证点）。
 
@@ -54,7 +55,7 @@ VPS / Docker（demo，推荐）：
 
 ## 设计取舍与限制
 - 图片不做上传/存储：目前仅支持 `imageUrl` 外链；如需上传/托管需单独切片落地存储方案
-- 邮件默认 MailHog：演示环境不自动“发到真实邮箱”；真实 SMTP 需显式配置（`docs/configuration.md`）
+- 邮件发送策略：本地小测试默认 MailHog；集成测试/演示环境建议配置真实 SMTP（`docs/configuration.md`）
 - 事件采集为 best-effort：失败不阻塞主流程；去重依赖 DB 唯一约束/幂等语义
 
 ## 文档与扩展
