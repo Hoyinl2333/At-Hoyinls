@@ -47,7 +47,13 @@ const loading = ref(false);
 const submitting = ref(false);
 const cart = ref<CartResponse | null>(null);
 const remark = ref("");
-const idempotencyKey = ref(crypto.randomUUID());
+const idempotencyKey = ref(generateIdempotencyKey());
+
+function generateIdempotencyKey() {
+  return (typeof crypto !== "undefined" && "randomUUID" in crypto && typeof crypto.randomUUID === "function")
+    ? crypto.randomUUID()
+    : `k_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+}
 
 async function loadCart() {
   loading.value = true;
@@ -61,7 +67,7 @@ async function loadCart() {
 }
 
 function resetKey() {
-  idempotencyKey.value = crypto.randomUUID();
+  idempotencyKey.value = generateIdempotencyKey();
   ElMessage.success("已生成新的幂等键");
 }
 
