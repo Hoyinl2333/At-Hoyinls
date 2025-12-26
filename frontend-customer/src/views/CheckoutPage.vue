@@ -3,35 +3,59 @@
     <PageTitle title="下单" subtitle="从当前购物车创建订单；请求必须携带 Idempotency-Key（幂等键）。" />
     <el-card v-loading="loading">
       <div class="section-title">收货地址</div>
+
       <template v-if="addresses.length > 0">
-        <el-radio-group v-model="selectedAddressId" class="address-list">
-          <el-radio
+        <div class="address-list">
+          <!-- 地址卡片 -->
+          <div
             v-for="addr in addresses"
             :key="addr.id"
-            :value="addr.id"
-            class="address-item"
+            class="address-card"
+            :class="{ active: selectedAddressId === addr.id }"
+            @click="selectedAddressId = addr.id"
           >
             <div class="addr-main">
-              <span class="addr-name">{{ addr.receiverName }}</span>
-              <span class="addr-phone">{{ addr.receiverPhone }}</span>
-              <el-tag v-if="addr.isDefault" size="small" type="info">默认</el-tag>
+              <div class="addr-left">
+                <span class="addr-name">{{ addr.receiverName }}</span>
+                <span class="addr-phone">{{ addr.receiverPhone }}</span>
+                <el-tag v-if="addr.isDefault" size="small" type="info">默认</el-tag>
+              </div>
+
+              <!-- 操作区 -->
+              <div class="addr-actions" @click.stop>
+                <el-icon class="icon" @click="editAddress(addr)">
+                  <Edit />
+                </el-icon>
+                <el-icon class="icon danger" @click="removeAddress(addr)">
+                  <Delete />
+                </el-icon>
+              </div>
             </div>
+
             <div class="addr-detail">
               {{ addr.province }} {{ addr.city }} {{ addr.district }} {{ addr.detail }}
               <span v-if="addr.postalCode">（{{ addr.postalCode }}）</span>
             </div>
-          </el-radio>
-        </el-radio-group>
-        <div class="address-actions">
-          <el-button @click="openAddressDialog">新增地址</el-button>
-          <el-button @click="openAddressManageDialog">管理地址</el-button>
+          </div>
+
+          <!-- 新增地址：虚线卡片 -->
+          <div class="address-card address-add" @click="openAddressDialog">
+            <span class="plus">＋</span>
+            <span class="text">新增收货地址</span>
+          </div>
         </div>
       </template>
+
       <template v-else-if="!loading">
-        <el-empty description="请先添加收货地址">
-          <el-button type="primary" @click="openAddressDialog">新增地址</el-button>
-        </el-empty>
+        <div class="address-list">
+          <div class="empty-hint">请先添加收货地址</div>
+          <div class="address-card address-add" @click="openAddressDialog">
+            <span class="plus">＋</span>
+            <span class="text">新增收货地址</span>
+          </div>
+        </div>
       </template>
+
 
       <el-divider />
 
@@ -39,18 +63,32 @@
         <el-table :data="cart.items" style="width: 100%">
           <el-table-column prop="name" label="商品" min-width="240" />
           <el-table-column label="单价" width="120">
-            <template #default="{ row }"><MoneyText :value="row.unitPrice" /></template>
+            <template #default="{ row }">
+              <MoneyText :value="row.unitPrice" />
+            </template>
           </el-table-column>
           <el-table-column prop="quantity" label="数量" width="100" />
           <el-table-column label="小计" width="120">
-            <template #default="{ row }"><MoneyText :value="row.lineAmount" /></template>
+            <template #default="{ row }">
+              <MoneyText :value="row.lineAmount" />
+            </template>
           </el-table-column>
         </el-table>
+
         <div class="remark">
-          <el-input v-model="remark" type="textarea" maxlength="200" show-word-limit placeholder="订单备注（可选）" />
+          <el-input
+            v-model="remark"
+            type="textarea"
+            maxlength="200"
+            show-word-limit
+            placeholder="订单备注（可选）"
+          />
         </div>
+
         <div class="footer">
-          <div class="total">应付：<MoneyText :value="cart.totalAmount" /></div>
+          <div class="total">
+            应付：<MoneyText :value="cart.totalAmount" />
+          </div>
           <el-button
             type="primary"
             :disabled="!selectedAddressId"
@@ -61,11 +99,20 @@
           </el-button>
           <el-button text @click="resetKey">重置幂等键</el-button>
         </div>
-        <el-alert :title="`本次下单 Idempotency-Key：${idempotencyKey}`" type="info" show-icon :closable="false" />
+
+        <el-alert
+          :title="`本次下单 Idempotency-Key：${idempotencyKey}`"
+          type="info"
+          show-icon
+          :closable="false"
+        />
       </template>
+
       <template v-else-if="!loading">
         <el-empty description="购物车为空">
-          <el-button type="primary" @click="goProducts">去逛逛</el-button>
+          <el-button type="primary" @click="goProducts">
+            去逛逛
+          </el-button>
         </el-empty>
       </template>
     </el-card>
@@ -100,33 +147,6 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="addressManageOpen" title="地址管理" width="720px" :close-on-click-modal="false">
-      <el-table :data="addresses" style="width: 100%">
-        <el-table-column label="收件人" min-width="140">
-          <template #default="{ row }">
-            <div style="font-weight: 700">{{ row.receiverName }}</div>
-            <div style="color: var(--color-text-secondary)">{{ row.receiverPhone }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column label="地址" min-width="320">
-          <template #default="{ row }">
-            {{ row.province }} {{ row.city }} {{ row.district }} {{ row.detail }}
-            <span v-if="row.postalCode">（{{ row.postalCode }}）</span>
-            <el-tag v-if="row.isDefault" size="small" type="info" style="margin-left: 8px">默认</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="editAddress(row)">编辑</el-button>
-            <el-button link type="danger" @click="removeAddress(row)">删除</el-button>
-            <el-button v-if="!row.isDefault" link @click="makeDefault(row)">设为默认</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <template #footer>
-        <el-button @click="addressManageOpen = false">关闭</el-button>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -134,6 +154,7 @@
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
+import { Delete, Edit } from "@element-plus/icons-vue";
 import { api } from "@/api";
 import { showApiError } from "@/shared/http";
 import type { AddressRequest, AddressResponse, CartResponse, CreateOrderRequest } from "@/shared/types";
@@ -151,7 +172,6 @@ const addresses = ref<AddressResponse[]>([]);
 const selectedAddressId = ref<number | null>(null);
 
 const addressDialogOpen = ref(false);
-const addressManageOpen = ref(false);
 const addressSubmitting = ref(false);
 const editingAddressId = ref<number | null>(null);
 const addressForm = ref<AddressRequest>({
@@ -184,10 +204,6 @@ function openAddressDialog() {
   addressDialogOpen.value = true;
 }
 
-function openAddressManageDialog() {
-  addressManageOpen.value = true;
-}
-
 function editAddress(addr: AddressResponse) {
   editingAddressId.value = addr.id;
   addressForm.value = {
@@ -199,7 +215,6 @@ function editAddress(addr: AddressResponse) {
     detail: addr.detail,
     postalCode: addr.postalCode ?? ""
   };
-  addressManageOpen.value = false;
   addressDialogOpen.value = true;
 }
 
@@ -323,33 +338,113 @@ onMounted(() => {
   font-weight: 700;
   margin-bottom: 8px;
 }
+
 .address-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
 }
-.address-item {
-  padding: 8px 0;
-  align-items: flex-start;
+
+.empty-hint {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  margin: 6px 0 10px;
 }
+
+.address-card {
+  background: var(--color-surface);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  user-select: none;
+}
+
+.address-card + .address-card {
+  margin-top: 10px;
+}
+
+.address-card:hover {
+  border-color: rgba(0, 113, 133, 0.35);
+}
+
+.address-card.active {
+  border-color: var(--color-link);
+  background: rgba(0, 113, 133, 0.08);
+}
+
 .addr-main {
   display: flex;
-  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.addr-left {
+  display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  gap: 10px;
 }
 .addr-name {
-  font-weight: 700;
+  font-weight: 600;
 }
 .addr-phone {
-  color: #565959;
+  color: var(--color-text-secondary);
+  font-size: 13px;
 }
 .addr-detail {
-  margin-top: 4px;
-  color: #0f1111;
+  color: var(--color-text-secondary);
+  font-size: 13px;
 }
-.address-actions {
-  margin-top: 8px;
+
+.addr-actions {
+  display: flex;
+  gap: 10px;
+  opacity: 0.55;
+}
+
+.address-card:hover .addr-actions {
+  opacity: 1;
+}
+
+.addr-actions .icon {
+  font-size: 16px;
+  color: var(--color-text-secondary);
+}
+
+.addr-actions .icon:hover {
+  color: var(--color-link);
+}
+
+.addr-actions .icon.danger:hover {
+  color: var(--color-price);
+}
+
+.address-add {
+  background: transparent;
+  border: 2px dashed var(--color-border);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 14px;
+}
+
+.address-add:hover {
+  border-color: var(--color-link);
+  background: rgba(0, 113, 133, 0.04);
+  color: var(--color-link);
+}
+
+.address-add .plus {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.address-add .text {
+  font-weight: 600;
 }
 .remark {
   margin: 12px 0;
