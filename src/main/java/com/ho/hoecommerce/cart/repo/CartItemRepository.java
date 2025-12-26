@@ -13,5 +13,6 @@ public interface CartItemRepository extends JpaRepository<CartItemEntity, Long> 
     void deleteByUserIdAndProductId(long userId, long productId);
 
     void deleteByUserId(long userId);
-}
 
+    void deleteByProductId(long productId);
+}

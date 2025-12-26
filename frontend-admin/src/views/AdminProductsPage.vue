@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="productTheme">
     <PageTitle title="商品管理" subtitle="列表支持搜索/分页；新增/编辑使用同一表单。" />
     <el-card>
       <div class="toolbar">
@@ -47,7 +47,7 @@
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-popconfirm title="确认删除/下架该商品？" @confirm="del(row.id)">
+            <el-popconfirm title="确认删除该商品？（物理删除）" @confirm="del(row.id)">
               <template #reference>
                 <el-button link type="danger">删除</el-button>
               </template>
@@ -258,6 +258,9 @@ onMounted(() => void reload());
 </script>
 
 <style scoped>
+.productTheme {
+  --el-color-primary: var(--color-primary);
+}
 .toolbar {
   display: flex;
   gap: 12px;
