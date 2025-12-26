@@ -1,5 +1,8 @@
 import { http } from "@/shared/http";
 import type {
+  AddressListResponse,
+  AddressRequest,
+  AddressResponse,
   ApiResponseBase,
   CartResponse,
   CreateOrderRequest,
@@ -39,8 +42,14 @@ export const api = {
     unwrap<void>(http().put(`/cart/items/${productId}`, body)),
   deleteCartItem: (productId: number) => unwrap<void>(http().delete(`/cart/items/${productId}`)),
 
-  createOrder: (idempotencyKey: string, body?: CreateOrderRequest) =>
-    unwrap<OrderSummary>(http().post("/orders", body ?? {}, { headers: { "Idempotency-Key": idempotencyKey } })),
+  addresses: () => unwrap<AddressListResponse>(http().get("/addresses")),
+  createAddress: (body: AddressRequest) => unwrap<AddressResponse>(http().post("/addresses", body)),
+  updateAddress: (id: number, body: AddressRequest) => unwrap<AddressResponse>(http().put(`/addresses/${id}`, body)),
+  deleteAddress: (id: number) => unwrap<void>(http().delete(`/addresses/${id}`)),
+  setDefaultAddress: (id: number) => unwrap<void>(http().post(`/addresses/${id}/default`)),
+
+  createOrder: (idempotencyKey: string, body: CreateOrderRequest) =>
+    unwrap<OrderSummary>(http().post("/orders", body, { headers: { "Idempotency-Key": idempotencyKey } })),
   myOrders: (params: { page?: number; size?: number; status?: string }) =>
     unwrap<PageOrderSummary>(http().get("/orders", { params })),
   orderDetail: (orderNo: string) => unwrap<OrderDetail>(http().get(`/orders/${orderNo}`)),

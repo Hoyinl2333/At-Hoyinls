@@ -5,6 +5,7 @@ import com.ho.hoecommerce.catalog.api.dto.UpsertProductRequest;
 import com.ho.hoecommerce.catalog.entity.ProductEntity;
 import com.ho.hoecommerce.catalog.model.ProductStatus;
 import com.ho.hoecommerce.catalog.repo.ProductRepository;
+import com.ho.hoecommerce.cart.repo.CartItemRepository;
 import com.ho.hoecommerce.common.exception.NotFoundException;
 import com.ho.hoecommerce.common.paging.PageableFactory;
 import java.time.Instant;
@@ -24,9 +25,11 @@ public class AdminProductService {
     );
 
     private final ProductRepository productRepository;
+    private final CartItemRepository cartItemRepository;
 
-    public AdminProductService(ProductRepository productRepository) {
+    public AdminProductService(ProductRepository productRepository, CartItemRepository cartItemRepository) {
         this.productRepository = productRepository;
+        this.cartItemRepository = cartItemRepository;
     }
 
     @Transactional(readOnly = true)
@@ -66,9 +69,11 @@ public class AdminProductService {
 
     @Transactional
     public void delete(long id) {
-        ProductEntity p = productRepository.findById(id).orElseThrow(() -> new NotFoundException("product not found"));
-        p.setStatus(ProductStatus.OFF_SALE);
-        productRepository.save(p);
+        if (!productRepository.existsById(id)) {
+            throw new NotFoundException("product not found");
+        }
+        cartItemRepository.deleteByProductId(id);
+        productRepository.deleteById(id);
     }
 
     private static void apply(ProductEntity p, UpsertProductRequest request) {

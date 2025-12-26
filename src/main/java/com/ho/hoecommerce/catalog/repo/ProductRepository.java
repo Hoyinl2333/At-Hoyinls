@@ -2,6 +2,7 @@ package com.ho.hoecommerce.catalog.repo;
 
 import com.ho.hoecommerce.catalog.entity.ProductEntity;
 import com.ho.hoecommerce.catalog.model.ProductStatus;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +11,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
+    Optional<ProductEntity> findByNameIgnoreCase(String name);
+
     Page<ProductEntity> findByStatus(ProductStatus status, Pageable pageable);
 
     Page<ProductEntity> findByStatusAndNameContainingIgnoreCase(ProductStatus status, String name, Pageable pageable);

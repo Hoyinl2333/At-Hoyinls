@@ -85,7 +85,7 @@ public class PaymentService {
 
     @Transactional
     public PaymentSummary mockConfirm(CurrentUser user, String paymentNo) {
-        if (!user.hasRole(RoleCodes.ROLE_USER) || user.hasRole(RoleCodes.ROLE_ADMIN)) {
+        if (!user.hasRole(RoleCodes.ROLE_USER) && !user.hasRole(RoleCodes.ROLE_ADMIN)) {
             throw new ForbiddenException("forbidden");
         }
 

@@ -1,10 +1,10 @@
 # 架构说明（HoECommerce）
 
-## 背景与目标
-- 课程演示优先：稳定跑通闭环（下单→模拟支付→发货→邮件→报表）
-- 支付/发货/邮件可模拟，但必须可替换（接口隔离，避免强耦合）
+## 目标
+- 跑通闭环（下单→模拟支付→发货→邮件→报表）
+- 支付/发货可模拟但可替换
 
-## 推荐架构（前后端分离 + JWT）
+## 架构（前后端分离 + JWT）
 - 前端：Vue 3 + Vite + TypeScript + Pinia + Element Plus
 - 后端：Spring Boot（分层 + 模块化），REST API（`/api/v1`），OpenAPI/Swagger 生成文档
 - 数据：MySQL + 迁移工具（Flyway），保证 schema 可复现
@@ -70,5 +70,6 @@
 5) 报表先用 SQL 聚合：避免过早引入预聚合与消息队列
 6) OpenAPI 契约以 `docs/openapi.yaml` 为权威来源：前后端以契约对齐，避免口头约定漂移
 
-## 扩展入口
-- 支付/发货/邮件/报表的扩展建议：见 `docs/extending.md`
+## 扩展点
+- payment/shipment：替换 mock 实现时保持接口语义与幂等语义不变
+- notification：邮件始终走 Outbox（主事务只写 outbox，异步发送/重试）

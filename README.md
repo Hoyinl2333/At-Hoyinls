@@ -25,7 +25,7 @@
 ## 5 分钟演示路径
 注册/登录 → 浏览/搜索商品 → 加入购物车 → 下单 → 模拟支付确认 → 管理端发货 → 用户端查看订单/发货信息 → 邮件确认（演示环境走真实 SMTP；本地默认 MailHog）→ 管理端销售统计有数据。
 
-补充验证点见：`docs/testing.md`（包含 `customer-journey-analytics` 额外验证点）。
+部署与配置说明见：`docs/deploy.md`。
 
 ## 本地 / Docker 启动
 本地（dev）：
@@ -50,15 +50,11 @@ VPS / Docker（demo，推荐）：
 
 ## 设计取舍与限制
 - 图片不做上传/存储：目前仅支持 `imageUrl` 外链；如需上传/托管需单独切片落地存储方案
-- 邮件发送策略：本地小测试默认 MailHog；集成测试/演示环境建议配置真实 SMTP（`docs/configuration.md`）
+- 邮件发送策略：本地小测试默认 MailHog；集成测试/演示环境建议配置真实 SMTP（见 `docs/deploy.md`）
 - 事件采集为 best-effort：失败不阻塞主流程；去重依赖 DB 唯一约束/幂等语义
 
 ## 文档与扩展
-- 部署（VPS / Docker）：`docs/deploy-docker.md`
-- 配置（profiles / 环境变量）：`docs/configuration.md`
+- 部署与配置：`docs/deploy.md`
 - API 契约（权威来源）：`docs/openapi.yaml`
 - 架构概览与扩展点：`docs/architecture.md`
 - 数据模型与迁移：`docs/data-model.md`
-- 测试与验证：`docs/testing.md`
-- 扩展指南：`docs/extending.md`
-- 文档写作规范：`docs/writing.md`

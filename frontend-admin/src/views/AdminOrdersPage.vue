@@ -32,7 +32,9 @@
         <el-table-column prop="createdAt" label="创建时间" min-width="180" />
         <el-table-column label="操作" width="140">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openShip(row.orderNo)">发货</el-button>
+            <el-button link type="primary" :disabled="row.status !== 'PAID'" @click="openShip(row.orderNo)">
+              发货
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -173,4 +175,3 @@ onMounted(() => void reload());
   padding: 24px 0;
 }
 </style>
-
