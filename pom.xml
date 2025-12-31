@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.ho</groupId>
-    <artifactId>HoECommerce</artifactId>
+    <artifactId>AtHoyinls</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>HoECommerce</name>
-    <description>HoECommerce</description>
+    <name>At Hoyinl's</name>
+    <description>At Hoyinl's</description>
     <url/>
     <licenses>
         <license/>
