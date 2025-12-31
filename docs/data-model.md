@@ -1,81 +1,93 @@
 # 数据模型（核心表/约束/索引）
 
+Schema 以 Flyway 迁移为准：`src/main/resources/db/migration/*`。下面是“日常排查 + 写 SQL”最常用的摘要。
+
 ## 建模约定
-- 主键：`bigint`
-- 金额：`decimal(18,2)`
-- 时间：`created_at/updated_at`（统一时区策略，建议 UTC 或固定为 Asia/Shanghai）
-- 状态：`varchar` + 代码枚举约束（更利于迁移与回滚）
+- 主键：`BIGINT AUTO_INCREMENT`
+- 金额：`DECIMAL(18,2)`
+- 时间：`created_at/updated_at`（MySQL `DATETIME(3)`；默认时区按 `Asia/Shanghai` 配置）
+- 表名：`order` 是关键字，手写 SQL 建议用反引号（`SELECT * FROM \`order\``）
 
 ## 核心表（关键字段与约束）
 
 ### user
 - 字段：`id, email, password_hash, status, nickname, created_at, updated_at`
-- 约束：`email UNIQUE`
-- 索引建议：`uk_user_email(email)`
+- 约束：`uk_user_email(email)`
 
 ### role / user_role
-- `role(code UNIQUE)`；`user_role(user_id, role_id, UNIQUE(user_id, role_id))`
+- `role(code UNIQUE)`
+- `user_role(user_id, role_id, UNIQUE(user_id, role_id))`
 
 ### product
 - 字段：`id, name, price, stock, status, description, image_url, tags_json, version, created_at, updated_at`
-- 约束：`stock >= 0`（由代码与更新条件保证）
-- 索引建议：`idx_product_status(status)`，`idx_product_name(name)`（或按需全文索引）
-- 并发写：通过 `version`（乐观锁）或 `stock >= ?` 的条件更新实现防超卖
-- 展示字段：`image_url` 为外链 URL；`tags_json` 存储标签数组（JSON 字符串）
+- 索引：`idx_product_status(status)`，`idx_product_name(name)`
+- 并发写：通过 `version`（乐观锁）或条件更新实现“库存不为负”
+- 展示字段：
+  - `image_url`：外链 URL（不做上传/存储）
+  - `tags_json`：标签数组的 JSON 字符串
+- 删除策略：允许硬删除；订单历史依赖 `order_item` 的快照字段保留展示
 
 ### cart_item
 - 字段：`id, user_id, product_id, quantity, created_at, updated_at`
-- 约束：`UNIQUE(user_id, product_id)`
-- 索引建议：`idx_cart_user(user_id)`
+- 约束：`uk_cart_user_product(user_id, product_id)`
+- 索引：`idx_cart_user(user_id)`
 
 ### address
 - 字段：`id, user_id, receiver_name, receiver_phone, province, city, district, detail, postal_code, is_default, created_at, updated_at`
-- 约束：用户资源，仅本人可读写；默认地址由业务保证“每用户最多 1 个”
-- 索引建议：`idx_address_user(user_id)`，`idx_address_user_default(user_id, is_default)`
+- 索引：`idx_address_user(user_id)`，`idx_address_user_default(user_id, is_default)`
+- 业务约束：同一用户最多 1 个默认地址（由业务写入时保证）
 
 ### order / order_item
-- `order` 字段：`id, order_no, user_id, status, total_amount, pay_amount, idempotency_key, address_id, shipping_* 快照, remark, paid_at, shipped_at, completed_at, canceled_at, created_at, updated_at`
-  - 约束：`order_no UNIQUE`；`idempotency_key UNIQUE`（允许 NULL）
-  - 索引建议：`idx_order_user(user_id, status, created_at)`，`idx_order_status(status, created_at)`
-- 订单地址快照：下单时从 `address` 读取并写入 `order.shipping_*`（地址后续修改/删除不影响历史订单展示）
-- `order_item` 字段：`id, order_id, product_id, product_name_snapshot, unit_price_snapshot, quantity, line_amount`
-  - 索引建议：`idx_order_item_order(order_id)`
-- 快照策略：下单时固化商品名称/单价，避免商品改价影响历史订单
+- `order` 字段：
+  - 订单号与状态：`order_no, status`
+  - 金额：`total_amount, pay_amount`
+  - 幂等：`idempotency_key`（可为空，但不为空时唯一）
+  - 地址快照：`address_id + shipping_* + remark`
+  - 时间点：`paid_at, shipped_at, completed_at, canceled_at, created_at, updated_at`
+- `order` 约束/索引：
+  - `uk_order_order_no(order_no)`
+  - `uk_order_idempotency_key(idempotency_key)`（允许 NULL）
+  - `idx_order_user_status_created(user_id, status, created_at)`
+  - `idx_order_status_created(status, created_at)`
+- `order_item` 字段：`order_id, product_id, product_name_snapshot, unit_price_snapshot, quantity, line_amount`
+- 快照策略：下单时固化商品名称/单价，避免后续改价影响历史订单
+- 备注：为支持商品硬删除，`order_item -> product` 的外键已移除；请依赖快照字段展示订单历史
 
 ### payment
-- 字段：`id, payment_no, order_id, status, amount, provider, callback_idempotency_key, created_at, updated_at`
-- 约束：`payment_no UNIQUE`；`order_id UNIQUE`（课程建议“一单一次支付”）
-- 幂等：`callback_idempotency_key UNIQUE`（允许 NULL）
-- 索引建议：`idx_payment_order(order_id)`
-- 幂等语义落点（P0）：`order_id UNIQUE` 支撑 `POST /payments` 的“按订单幂等创建支付单”
+- 字段：`payment_no, order_id, status, amount, provider, callback_idempotency_key, created_at, updated_at`
+- 约束：`uk_payment_order_id(order_id)`（支撑“按订单幂等创建支付单”）
+- 幂等：`uk_payment_callback_idempotency_key(callback_idempotency_key)`（允许 NULL）
+- 索引：`idx_payment_order(order_id)`
 
 ### shipment
-- 字段：`id, shipment_no, order_id, status, carrier, tracking_no, created_at, updated_at`
-- 约束：`shipment_no UNIQUE`；`order_id UNIQUE`
-- 索引建议：`idx_shipment_order(order_id)`
-- 幂等语义落点（P0）：`order_id UNIQUE` 支撑 `POST /admin/orders/{orderNo}/ship` 的“按订单幂等创建发货单”
+- 字段：`shipment_no, order_id, status, carrier, tracking_no, created_at, updated_at`
+- 约束：`uk_shipment_order_id(order_id)`（支撑“按订单幂等创建发货单”）
+- 索引：`idx_shipment_order(order_id)`
 
 ### email_outbox
-- 字段：`id, biz_type, biz_id, to_email, subject, template, payload_json, status, retry_count, last_error, created_at, updated_at`
-- 约束：`UNIQUE(biz_type, biz_id, subject)`（避免同一业务重复发同主题邮件）
-- 索引建议：`idx_outbox_status(status, created_at)`
+- 字段：`biz_type, biz_id, to_email, subject, template, payload_json, status, retry_count, last_error, created_at, updated_at`
+- 约束：`uk_outbox_biz_subject(biz_type, biz_id, subject)`（同一业务同主题幂等入队）
+- 索引：`idx_outbox_status_created(status, created_at)`（批量拉取待发送）
 
 ### customer_event
-- 字段：`id, user_id, event_type, product_id, order_no, payment_no, quantity, meta_json, created_at`
-- 约束（去重）：`UNIQUE(event_type, order_no)`、`UNIQUE(event_type, payment_no)`（允许 NULL；用于 `ORDER_CREATED/PAYMENT_CONFIRMED/ORDER_COMPLETED` 幂等）
-- 索引建议：`idx_customer_event_user_created(user_id, created_at, id)`，`idx_customer_event_type_created(event_type, created_at, id)`
+- 字段：`user_id, event_type, product_id, order_no, payment_no, quantity, meta_json, created_at`
+- 去重约束（幂等写入）：
+  - `uk_customer_event_type_order(event_type, order_no)`
+  - `uk_customer_event_type_payment(event_type, payment_no)`
+  - 说明：在 MySQL 中 NULL 不参与唯一冲突，因此非订单类事件可留空 `order_no/payment_no`
+- 索引：
+  - `idx_customer_event_user_created(user_id, created_at, id)`（按用户时间线）
+  - `idx_customer_event_type_created(event_type, created_at, id)`（按事件类型）
+  - `idx_customer_event_order_no(order_no)`（按订单号快速定位）
 
-## 一致性策略（事务边界/幂等/回滚）
-- 下单事务：校验购物车与商品 → 扣库存（条件更新/乐观锁）→ 写 `order/order_item` → 清购物车；任一步失败回滚
-- 支付回调事务：按 `callback_idempotency_key` 去重 → 校验金额 → 更新 `payment` 与订单 `CREATED->PAID`
-- 发货事务：写 `shipment` + 订单 `PAID->SHIPPED`；`shipment.order_id UNIQUE` 保障幂等
-- 邮件：主事务只写 Outbox；发送失败可重试，不影响主链路提交
+## 一致性与幂等落点（对应表约束）
+- 创建订单：`order.idempotency_key UNIQUE`
+- 创建支付单：`payment.order_id UNIQUE`
+- 支付回调：`payment.callback_idempotency_key UNIQUE`
+- 发货：`shipment.order_id UNIQUE`
+- Outbox：`email_outbox(biz_type, biz_id, subject) UNIQUE`
+- 事件采集：`customer_event(event_type, order_no/payment_no) UNIQUE`
 
-## 迁移策略（建议 Flyway）
+## 迁移策略（Flyway）
 - 只追加迁移，不修改历史迁移文件
-- 每次迁移需可回滚思路（课程项目允许“重置环境”作为兜底：`docker compose down -v`）
-
-## 关键查询与性能注意点
-- 用户订单列表：`user_id + status + created_at` 分页
-- 管理端订单筛选：`status + created_at` 主导，`order_no` 精确匹配走唯一索引
-- Outbox 消费：按 `status=PENDING` + `created_at` 批量拉取，避免全表扫描
+- 课程/演示环境允许“重置环境”作为兜底：`docker compose down -v`

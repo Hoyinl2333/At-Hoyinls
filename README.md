@@ -1,15 +1,18 @@
 # At Hoyinl's
 
+> 项目作者： 
+> 华南理工大学 ｜ 23计科双学位班 ｜ 202330332981 ｜ 肖运铎
+
 ## 项目概览
 可闭环演示的电商平台（Customer + Admin），后端 Spring Boot + MySQL，前端 Vue 3（双前端工程），支持 Docker 一键部署。
 
 ## 在线体验
-- Customer：`http://43.136.39.211/`
-- Admin：`http://43.136.39.211/admin/`
-- Swagger UI：`http://43.136.39.211/swagger-ui.html`
+- Customer：http://43.136.39.211/products
+- Admin：http://43.136.39.211/admin/
+- Swagger UI：http://43.136.39.211/swagger-ui.html
 - 访问说明：站点域名 `hooo.site` 尚未完成备案，**目前只能通过 IP 访问**；备案完成后会切换为域名访问
-- MailHog（仅用于本地/小测试；线上演示部署默认走真实 SMTP）：`http://43.136.39.211:8025`
-- 默认账号（开发/演示）：`admin@hoe.com` / `Admin123!`
+- MailHog（仅用于本地/小测试；线上演示部署默认走真实 SMTP）：http://43.136.39.211:8025
+- 默认账号（开发/演示）：MyAtHoyinls@outlook.com / MyHoEPassword2025
 
 ## 核心功能
 - Customer：浏览/搜索商品、加购、下单、支付确认（demo）、订单详情与确认收货
@@ -54,7 +57,10 @@ VPS / Docker（demo，推荐）：
 - 事件采集为 best-effort：失败不阻塞主流程；去重依赖 DB 唯一约束/幂等语义
 
 ## 文档与扩展
-- 部署与配置：`docs/deploy.md`
-- API 契约（权威来源）：`docs/openapi.yaml`
-- 架构概览与扩展点：`docs/architecture.md`
-- 数据模型与迁移：`docs/data-model.md`
+| 文档内容                 | 文件路径（相对路径）                            |
+|--------------------------|---------------------------------------|
+| 部署与配置               | [deploy.md](docs/deploy.md)           |
+| API 契约（权威来源）     | [openapi.yaml](docs/openapi.yaml)     |
+| 架构概览与扩展点         | [architecture.md](docs/architecture.md) |
+| 数据模型与迁移           | [data-model.md](docs/data-model.md)   |
+

@@ -4,6 +4,8 @@ info:
   version: v1
   description: |
     约定：
+    - 所有 JSON 响应统一包裹为 `{ code, message, traceId, data }`；无论成功或失败都保持同一结构，便于前端与排障处理。
+    - 每个请求都会有 `X-Trace-Id`：客户端可自带；服务端会回传到响应 header，并把同一个值写到 body 的 `traceId` 字段。
     - 管理端接口的权限以 `x-roles` 为准：表示允许访问的角色集合；当前用户拥有其中任意一个角色即可访问。
     - `ROLE_ADMIN` 视为超集角色：拥有 `ROLE_ADMIN` 的用户可访问所有 `x-roles` 标注的管理端接口。
     - `POST /api/v1/auth/login` 的响应 `data.roles` 为角色数组（字符串，形如 `ROLE_STAFF_ORDER`），该数组应与 JWT 的 roles claim 保持一致；前端可据此做菜单与路由守卫。
@@ -52,7 +54,7 @@ components:
       name: sort
       in: query
       required: false
-      description: "排序：field,asc|desc（例如 price,asc）"
+      description: "排序：field,asc|desc（例如 price,asc）。未识别的 field 会被忽略。"
       schema: { type: string }
     Query:
       name: q
@@ -168,6 +170,7 @@ components:
         - ROLE_ADMIN
         - ROLE_STAFF_CATALOG
         - ROLE_STAFF_ORDER
+        - ROLE_STAFF_MARKETING
         - ROLE_ANALYST
 
     RoleListResponse:
@@ -1411,6 +1414,7 @@ paths:
         - name: topN
           in: query
           required: false
+          description: "保留参数（当前实现未使用，不影响结果）"
           schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
       responses:
         "200":
