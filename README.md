@@ -1,4 +1,4 @@
-# HoECommerce
+# At Hoyinl's
 
 ## 项目概览
 可闭环演示的电商平台（Customer + Admin），后端 Spring Boot + MySQL，前端 Vue 3（双前端工程），支持 Docker 一键部署。
