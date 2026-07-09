@@ -12,5 +12,5 @@ app:
     secret: ${JWT_SECRET:change-me-change-me-change-me-change-me}
   seed:
     enabled: true
-    admin-email: ${APP_SEED_ADMIN_EMAIL:admin@hoe.com}
+    admin-email: ${APP_SEED_ADMIN_EMAIL:admin@athoyinls.local}
     admin-password: ${APP_SEED_ADMIN_PASSWORD:Admin123!}

@@ -85,7 +85,7 @@
         <div class="emptyTitle">没有找到相关商品</div>
         <div class="emptySub">换个关键词试试，或返回继续浏览热卖商品。</div>
         <div class="emptyActions">
-          <button class="hoe-btn-secondary" type="button" @click="clearSearch">清空搜索</button>
+          <button class="athoyinls-btn-secondary" type="button" @click="clearSearch">清空搜索</button>
           <button class="linkBtn" type="button" @click="goHome">返回商品列表</button>
         </div>
       </div>

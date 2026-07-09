@@ -1,6 +1,6 @@
 # 部署（deploy）
 
-这份文档的目标很简单：把 AtHoyinl's 跑起来，并且能在 5 分钟内做完一次可复检的冒烟。
+这份文档的目标很简单：把 At Hoyinl's 跑起来，并且能在 5 分钟内做完一次可复检的冒烟。
 
 配置权威来源：
 - 环境变量模板：`.env.example`
@@ -22,8 +22,8 @@
 
 1) 拉取/更新代码
 ```bash
-git clone https://github.com/Hoyinl2333/ho-ecommerce.git
-cd ho-ecommerce
+git clone https://github.com/Hoyinl2333/athoyinls.git
+cd athoyinls
 git checkout main
 git pull --ff-only
 ```

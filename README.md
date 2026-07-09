@@ -17,7 +17,7 @@ At Hoyinl's is a full-stack e-commerce application built for an end-to-end custo
 - Admin: http://43.136.39.211/admin/
 - Swagger UI: http://43.136.39.211/swagger-ui.html
 - MailHog (mainly for local or lightweight testing): http://43.136.39.211:8025
-- Admin account: `MyAtHoyinls@outlook.com / MyHoEPassword2025`
+- Admin account: `MyAtHoyinls@outlook.com / MyAtHoyinlsPassword2025`
 
 Note: the domain `hooo.site` has not completed ICP filing yet, so the deployment is currently exposed via IP only.
 

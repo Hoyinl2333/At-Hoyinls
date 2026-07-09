@@ -5,7 +5,7 @@
       <div class="title">页面不存在</div>
       <div class="sub">请检查访问路径，或返回继续浏览。</div>
       <div class="actions">
-        <button class="hoe-btn-secondary" type="button" @click="goHome">返回商品列表</button>
+        <button class="athoyinls-btn-secondary" type="button" @click="goHome">返回商品列表</button>
       </div>
     </div>
   </div>

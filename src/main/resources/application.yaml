@@ -1,11 +1,11 @@
 spring:
   application:
-    name: HoECommerce
+    name: "At Hoyinl's"
 
   datasource:
-    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:hoe}?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: ${MYSQL_USER:hoe}
-    password: ${MYSQL_PASSWORD:hoe}
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:athoyinls}?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:athoyinls}
+    password: ${MYSQL_PASSWORD:athoyinls}
 
   jpa:
     open-in-view: false
@@ -45,9 +45,9 @@ server:
 app:
   public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5173}
   mail:
-    from: ${MAIL_FROM:noreply@hoe.com}
+    from: ${MAIL_FROM:noreply@athoyinls.local}
   jwt:
-    issuer: hoecommerce
+    issuer: athoyinls
     ttl-seconds: 3600
     secret: ${JWT_SECRET}
   outbox:

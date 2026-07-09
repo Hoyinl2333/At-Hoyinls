@@ -17,7 +17,7 @@ At Hoyinl's 是一个支持 Customer 端与 Admin 端完整闭环的电商项目
 - Admin：http://43.136.39.211/admin/
 - Swagger UI：http://43.136.39.211/swagger-ui.html
 - MailHog（主要用于本地/轻量测试）：http://43.136.39.211:8025
-- 管理账号：`MyAtHoyinls@outlook.com / MyHoEPassword2025`
+- 管理账号：`MyAtHoyinls@outlook.com / MyAtHoyinlsPassword2025`
 
 说明：站点域名 `hooo.site` 尚未完成备案，目前部署环境仅通过 IP 访问。
 

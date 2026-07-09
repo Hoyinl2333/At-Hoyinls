@@ -1,0 +1,24 @@
+package com.athoyinls.catalog.api.dto;
+
+import com.athoyinls.catalog.model.ProductStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
+import java.util.List;
+
+public record ProductSummary(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        long id,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        String name,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        BigDecimal price,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        int stock,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        ProductStatus status,
+        @Schema(nullable = true)
+        String imageUrl,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        List<String> tags
+) {
+}

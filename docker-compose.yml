@@ -1,17 +1,17 @@
-name: hoe-dev
+name: athoyinls-dev
 
 services:
   mysql:
     image: mysql:8.0
     environment:
-      MYSQL_DATABASE: ${MYSQL_DB:-hoe}
-      MYSQL_USER: ${MYSQL_USER:-hoe}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-hoe}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-hoe_root}
+      MYSQL_DATABASE: ${MYSQL_DB:-athoyinls}
+      MYSQL_USER: ${MYSQL_USER:-athoyinls}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-athoyinls}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-athoyinls_root}
     ports:
       - "${MYSQL_PORT:-3306}:3306"
     volumes:
-      - hoe_mysql_data_dev:/var/lib/mysql
+      - athoyinls_mysql_data_dev:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
@@ -25,4 +25,4 @@ services:
       - "${MAIL_WEB_PORT:-8025}:8025"
 
 volumes:
-  hoe_mysql_data_dev:
+  athoyinls_mysql_data_dev:
