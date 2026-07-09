@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessageBox } from "element-plus";
 import { useAuthStore } from "@/stores/auth";
@@ -72,7 +72,21 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 
-const deliverTo = typeof window !== "undefined" ? window.location.hostname : "—";
+const deliverTo = ref<string>("—");
+
+onMounted(async () => {
+  try {
+    const res = await fetch("http://ip-api.com/json/?fields=status,city");
+    const data = await res.json();
+    if (data.status === "success" && data.city) {
+      deliverTo.value = data.city;
+    } else if (typeof window !== "undefined") {
+      deliverTo.value = window.location.hostname; // fallback: private IP / localhost
+    }
+  } catch {
+    if (typeof window !== "undefined") deliverTo.value = window.location.hostname;
+  }
+});
 
 const searchPlaceholder = "搜索 At Hoyinl's 精选商品...";
 const searchText = ref("");

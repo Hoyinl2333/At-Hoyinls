@@ -22,7 +22,7 @@
 - cart：购物车
 - address：收货地址（含默认地址）
 - order：下单与订单状态机（交易核心）
-- payment：支付单；demo/dev 提供 `mock-confirm` 便于演示闭环
+- payment：支付单；dev 提供 `mock-confirm` 便于本地闭环
 - shipment：发货单；管理端发货驱动订单进入 `SHIPPED`
 - notification：邮件 Outbox 入队、发送与重试
 - customer：客户旅程事件（customer event）采集与管理端查询
@@ -35,7 +35,7 @@
 - 角色一览：
   - `ROLE_USER`：Customer 端（购物车/下单/查询等）
   - `ROLE_ADMIN`：管理端全权限（超集角色）
-  - 子角色（用于演示 RBAC 边界）：
+  - 子角色（用于验证 RBAC 边界）：
     - `ROLE_STAFF_CATALOG`：商品管理
     - `ROLE_STAFF_ORDER`：订单/发货
     - `ROLE_STAFF_MARKETING`：示例角色（当前不绑定具体接口）
@@ -50,7 +50,7 @@
 ## 幂等语义（避免“多点一次就多扣一次”）
 - 创建订单：要求 `Idempotency-Key`；落库唯一约束，重复提交返回同一订单（首次 201，重复 200）。
 - 创建支付单：按订单幂等（`payment.order_id UNIQUE`），重复创建返回同一 payment。
-- 模拟支付确认：只在 `dev/demo` 且 `app.mock.enabled=true` 时开启；重复确认不重复改状态。
+- 模拟支付确认：只在 `dev` 且 `app.mock.enabled=true` 时开启；重复确认不重复改状态。
 - 发货：按订单幂等（`shipment.order_id UNIQUE`），重复发货返回已存在 shipment。
 
 ## 邮件（Outbox）
