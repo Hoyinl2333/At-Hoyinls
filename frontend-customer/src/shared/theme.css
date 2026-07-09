@@ -16,13 +16,13 @@
   --color-text-secondary: #565959;
 
   /* Back-compat for existing components (to be gradually removed) */
-  --hoe-bg: var(--color-bg);
-  --hoe-card: var(--color-surface);
-  --hoe-primary: var(--color-primary);
-  --hoe-text: var(--color-text);
-  --hoe-muted: var(--color-text-secondary);
-  --hoe-border: var(--color-border);
-  --hoe-accent: var(--color-link);
+  --athoyinls-bg: var(--color-bg);
+  --athoyinls-card: var(--color-surface);
+  --athoyinls-primary: var(--color-primary);
+  --athoyinls-text: var(--color-text);
+  --athoyinls-muted: var(--color-text-secondary);
+  --athoyinls-border: var(--color-border);
+  --athoyinls-accent: var(--color-link);
 
   /* Element Plus overrides (avoid default blue/red) */
   --el-color-primary: var(--color-link);
@@ -50,7 +50,7 @@ a:hover {
 }
 
 /* Storefront: non-conversion buttons (NOT the yellow add-to-cart CTA) */
-.hoe-btn-secondary {
+.athoyinls-btn-secondary {
   border: 1px solid rgba(0, 0, 0, 0.22);
   background: var(--color-surface);
   color: var(--color-text);
@@ -59,6 +59,6 @@ a:hover {
   font-weight: 800;
   cursor: pointer;
 }
-.hoe-btn-secondary:hover {
+.athoyinls-btn-secondary:hover {
   background: rgba(255, 255, 255, 0.92);
 }

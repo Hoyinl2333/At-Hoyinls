@@ -75,7 +75,7 @@
           <div class="emptyTitle">商品不存在或已下架</div>
           <div class="emptySub">返回商品列表继续浏览。</div>
           <div class="emptyActions">
-            <button class="hoe-btn-secondary" type="button" @click="back">返回商品列表</button>
+            <button class="athoyinls-btn-secondary" type="button" @click="back">返回商品列表</button>
           </div>
         </div>
       </template>

@@ -5,7 +5,7 @@
       <div class="title">无权限访问</div>
       <div class="sub">请确认账号权限，或切换账号后重试。</div>
       <div class="actions">
-        <button class="hoe-btn-secondary" type="button" @click="goHome">返回商品列表</button>
+        <button class="athoyinls-btn-secondary" type="button" @click="goHome">返回商品列表</button>
       </div>
     </div>
   </div>

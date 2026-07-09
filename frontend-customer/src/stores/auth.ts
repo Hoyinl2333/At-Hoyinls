@@ -7,7 +7,7 @@ type AuthState = {
   me: MeResponse | null;
 };
 
-const STORAGE_KEY = "hoe.customer.auth";
+const STORAGE_KEY = "athoyinls.customer.auth";
 
 export const useAuthStore = defineStore("auth", {
   state: (): AuthState => ({ accessToken: null, me: null }),

@@ -90,4 +90,4 @@ Schema 以 Flyway 迁移为准：`src/main/resources/db/migration/*`。下面是
 
 ## 迁移策略（Flyway）
 - 只追加迁移，不修改历史迁移文件
-- 课程/演示环境允许“重置环境”作为兜底：`docker compose down -v`
+- 本地开发允许“重置环境”作为兜底：`docker compose down -v`
