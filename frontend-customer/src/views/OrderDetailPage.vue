@@ -6,7 +6,7 @@
       <template v-if="order">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="订单号">{{ order.orderNo }}</el-descriptions-item>
-          <el-descriptions-item label="状态">{{ order.status }}</el-descriptions-item>
+          <el-descriptions-item label="状态">{{ orderStatusLabel(order.status) }}</el-descriptions-item>
           <el-descriptions-item label="金额"><MoneyText :value="order.payAmount" /></el-descriptions-item>
           <el-descriptions-item label="创建时间">{{ order.createdAt }}</el-descriptions-item>
         </el-descriptions>
@@ -24,7 +24,7 @@
 
         <div class="actions">
           <el-button v-if="order.status === 'CREATED'" type="primary" :loading="payCreating" @click="createPayment">
-            创建支付单
+            去支付
           </el-button>
           <el-button
             v-if="payment && payment.status !== 'SUCCESS'"
@@ -32,7 +32,7 @@
             :loading="confirming"
             @click="mockConfirm"
           >
-            模拟支付确认
+            确认支付
           </el-button>
 
           <el-popconfirm v-if="order.status === 'CREATED'" title="确认取消该订单？" @confirm="cancel">
@@ -53,7 +53,7 @@
 
         <el-alert
           v-if="payment"
-          :title="`支付单：${payment.paymentNo}（${payment.status}）`"
+          :title="paymentMessage"
           type="info"
           show-icon
           :closable="false"
@@ -64,7 +64,7 @@
             <template #header>发货信息</template>
             <el-descriptions :column="2" border>
               <el-descriptions-item label="订单号">{{ shipment.orderNo }}</el-descriptions-item>
-              <el-descriptions-item label="状态">{{ shipment.status }}</el-descriptions-item>
+              <el-descriptions-item label="状态">{{ shipmentStatusLabel(shipment.status) }}</el-descriptions-item>
               <el-descriptions-item label="承运商">{{ shipment.carrier || "—" }}</el-descriptions-item>
               <el-descriptions-item label="运单号">{{ shipment.trackingNo || "—" }}</el-descriptions-item>
             </el-descriptions>
@@ -88,18 +88,37 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import axios from "axios";
 import { ElMessage } from "element-plus";
 import { api } from "@/api";
 import { showApiError } from "@/shared/http";
-import type { OrderDetail, PaymentSummary, ShipmentResponse } from "@/shared/types";
+import type {
+  OrderDetail,
+  OrderStatus,
+  PaymentSummary,
+  ShipmentResponse,
+  ShipmentStatus
+} from "@/shared/types";
 import MoneyText from "@/views/components/MoneyText.vue";
 import PageTitle from "@/views/components/PageTitle.vue";
 
 const route = useRoute();
 const router = useRouter();
+
+const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  CREATED: "待支付",
+  PAID: "待发货",
+  SHIPPED: "运输中",
+  COMPLETED: "已完成",
+  CANCELED: "已取消"
+};
+
+const SHIPMENT_STATUS_LABELS: Record<ShipmentStatus, string> = {
+  CREATED: "等待发货",
+  SHIPPED: "运输中"
+};
 
 const loading = ref(false);
 const order = ref<OrderDetail | null>(null);
@@ -114,6 +133,20 @@ const shipLoading = ref(false);
 const shipment = ref<ShipmentResponse | null>(null);
 const shipmentEmptyHint = ref(false);
 const errorState = ref<"none" | "not_found" | "forbidden" | "unknown">("none");
+const paymentMessage = computed(() => {
+  if (!payment.value) return "";
+  if (payment.value.status === "SUCCESS") return "支付已完成";
+  if (payment.value.status === "FAILED") return "支付未完成，请重试";
+  return "支付已准备，请继续完成支付";
+});
+
+function orderStatusLabel(value: OrderStatus) {
+  return ORDER_STATUS_LABELS[value];
+}
+
+function shipmentStatusLabel(value: ShipmentStatus) {
+  return SHIPMENT_STATUS_LABELS[value];
+}
 
 async function load() {
   loading.value = true;
@@ -149,9 +182,9 @@ async function createPayment() {
   payCreating.value = true;
   try {
     payment.value = await api.createPayment({ orderNo: order.value.orderNo });
-    ElMessage.success("支付单已创建");
+    ElMessage.success("支付已准备");
   } catch (e) {
-    showApiError(e, "创建支付单失败");
+    showApiError(e, "暂时无法开始支付");
   } finally {
     payCreating.value = false;
   }

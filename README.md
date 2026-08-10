@@ -41,7 +41,7 @@ Note: the domain `hooo.site` has not completed ICP filing yet, so the deployment
 2. Start the backend:
 
    ```bash
-   SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
+   set -a; source .env; set +a; SPRING_PROFILES_ACTIVE=dev MYSQL_HOST=localhost MAIL_HOST=localhost ./mvnw spring-boot:run
    ```
 
 3. Start the customer frontend:

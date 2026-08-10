@@ -48,15 +48,15 @@ public class ShipmentService {
 
     @Transactional
     public ShipResult adminShip(String orderNo, AdminShipRequest request) {
-        OrderEntity order = orderRepository.findByOrderNo(orderNo)
+        OrderEntity order = orderRepository.findByOrderNoForUpdate(orderNo)
                 .orElseThrow(() -> new NotFoundException("order not found"));
-        if (order.getStatus() != OrderStatus.PAID) {
-            throw new ConflictException(ErrorCode.BIZ_ORDER_STATE_INVALID, "order state invalid");
-        }
 
         ShipmentEntity existing = shipmentRepository.findByOrderId(order.getId()).orElse(null);
         if (existing != null) {
             return new ShipResult(false, toResponse(orderNo, existing));
+        }
+        if (order.getStatus() != OrderStatus.PAID) {
+            throw new ConflictException(ErrorCode.BIZ_ORDER_STATE_INVALID, "order state invalid");
         }
 
         try {

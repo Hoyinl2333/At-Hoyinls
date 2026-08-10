@@ -46,16 +46,24 @@
 - `CREATED` → `PAID` → `SHIPPED` → `COMPLETED`
 - 终态：`CANCELED`（用户取消）
 - 禁止：终态回退；跨状态跳转（例如 `CREATED` 直接到 `SHIPPED`）
+- 取消、支付确认、发货、确认收货在写事务中悲观锁定订单行，串行化同一订单的并发状态转换。
+- 下单扣减与取消回补都按 `productId` 升序更新商品行，降低多订单同时操作多商品时的反序锁死锁风险。
+- 只有订单所有者可以取消 `CREATED` 订单；取消事务按 `order_item` 快照原子回补商品库存，然后落 `CANCELED`。任一商品回补失败会回滚整个事务。
+- 已支付及后续状态禁止取消和库存回补；重复或并发取消只有取得锁且仍看到 `CREATED` 的请求能执行一次回补。
 
 ## 幂等语义（避免“多点一次就多扣一次”）
 - 创建订单：要求 `Idempotency-Key`；落库唯一约束，重复提交返回同一订单（首次 201，重复 200）。
 - 创建支付单：按订单幂等（`payment.order_id UNIQUE`），重复创建返回同一 payment。
 - 模拟支付确认：只在 `dev` 且 `app.mock.enabled=true` 时开启；重复确认不重复改状态。
 - 发货：按订单幂等（`shipment.order_id UNIQUE`），重复发货返回已存在 shipment。
+- 取消订单：以订单状态转换为幂等边界；首次取消回补库存，后续请求返回状态冲突且不再回补。
+- 确认收货：已是 `COMPLETED` 时直接返回，不重复写状态、客户事件或通知。
 
 ## 邮件（Outbox）
 - 主链路只写 `email_outbox`，实际发送由定时任务批量消费；发送失败会重试，超过次数标记为 `FAILED`。
 - Outbox 入队以 `(biz_type, biz_id, subject)` 做幂等：同一业务、同一主题不会重复插入。
+- 支付成功、发货、确认收货分别在对应状态转换事务内写入 `PAYMENT_SUCCEEDED`、`ORDER_SHIPPED`、`ORDER_COMPLETED`；事务回滚时通知也不会残留。
+- 重复支付确认、发货或确认收货不重复入队；通知发送仍由 Outbox 异步处理。
 
 ## 客户旅程事件（Customer Journey Analytics）
 事件采集由后端自动记录，不要求前端显式埋点；写库为 best-effort（失败不阻塞主流程）。当前覆盖：

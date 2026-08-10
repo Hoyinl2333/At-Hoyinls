@@ -1,503 +1,611 @@
 <template>
-  <div>
-    <div class="topbar">
-      <div class="sortWrap">
-        <span class="sortLabel">排序：</span>
-        <el-select v-model="sort" class="sortSelect" placeholder="排序" :clearable="false">
-          <el-option label="推荐" value="" />
-          <el-option label="价格从低到高" value="price,asc" />
-          <el-option label="价格从高到低" value="price,desc" />
-          <el-option label="库存优先" value="stock,desc" />
-        </el-select>
-      </div>
+  <section class="productsPage" aria-labelledby="search-label">
+    <form class="searchForm" role="search" @submit.prevent="submitSearch">
+      <label id="search-label" class="srOnly" for="product-search">搜索商品</label>
+      <input
+        id="product-search"
+        v-model="draftQ"
+        type="search"
+        name="q"
+        autocomplete="off"
+        placeholder="搜索商品"
+      />
+      <button class="searchButton" type="submit" aria-label="搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.8" />
+          <path d="m16.1 16.1 4 4" />
+        </svg>
+      </button>
+    </form>
+
+    <div class="utilityRow">
+      <p class="resultSummary" aria-live="polite">
+        <template v-if="!loading && !loadError">
+          {{ q ? `“${q}”的搜索结果` : "全部商品" }}<span>{{ total }} 件</span>
+        </template>
+      </p>
+      <label class="sortControl">
+        <span>排序</span>
+        <select v-model="sort" @change="changeSort">
+          <option value="">推荐</option>
+          <option value="price,asc">价格从低到高</option>
+          <option value="price,desc">价格从高到低</option>
+        </select>
+      </label>
     </div>
 
-    <div v-loading="loading" class="grid">
-      <div v-for="p in items" :key="p.id" class="card" @click="goDetail(p)" role="button" tabindex="0">
-        <div class="media">
-          <el-image v-if="p.imageUrl" :src="p.imageUrl" fit="contain" class="img">
+    <div v-if="loading" class="productGrid" aria-live="polite" aria-busy="true">
+      <div v-for="index in 6" :key="index" class="skeletonCard">
+        <div class="skeletonMedia"></div>
+        <div class="skeletonLine skeletonName"></div>
+        <div class="skeletonLine skeletonPrice"></div>
+      </div>
+      <span class="srOnly">正在加载商品</span>
+    </div>
+
+    <div v-else-if="loadError" class="statePanel" role="alert">
+      <strong>商品暂时无法载入</strong>
+      <p>{{ loadError }}</p>
+      <button type="button" @click="reload">重新加载</button>
+    </div>
+
+    <div v-else-if="items.length === 0" class="statePanel">
+      <strong>没有找到相关商品</strong>
+      <p>试试更简短的关键词，或清除搜索查看全部商品。</p>
+      <button v-if="q" type="button" @click="clearSearch">清除搜索</button>
+    </div>
+
+    <div v-else class="productGrid">
+      <router-link
+        v-for="(product, index) in items"
+        :key="product.id"
+        class="productCard"
+        :class="`tone${(index % 3) + 1}`"
+        :style="{ animationDelay: `${Math.min(index, 8) * 55}ms` }"
+        :to="{ name: 'productDetail', params: { id: product.id } }"
+      >
+        <div class="productMedia">
+          <el-image v-if="product.imageUrl" :src="product.imageUrl" fit="contain" class="productImage">
             <template #error>
-              <div class="imgFallback">
-                <img :src="iconUrl" class="fallbackLogo" alt="At Hoyinl's" />
-              </div>
+              <img :src="iconUrl" alt="" class="productFallback" />
             </template>
           </el-image>
-          <div v-else class="imgFallback">
-            <img :src="iconUrl" class="fallbackLogo" alt="At Hoyinl's" />
+          <img v-else :src="iconUrl" alt="" class="productFallback" />
+        </div>
+        <div class="productInfo">
+          <h2>{{ product.name }}</h2>
+          <div class="productBottom">
+            <span class="price">{{ formatPrice(product.price) }}</span>
+            <span v-if="product.status !== 'ON_SALE'" class="unavailable">暂不可售</span>
+            <span v-else-if="product.stock === 0" class="unavailable">暂时无货</span>
+            <span v-else-if="product.stock <= 10" class="lowStock">仅余 {{ product.stock }} 件</span>
           </div>
         </div>
-
-        <div class="body">
-          <a class="name" href="#" @click.prevent.stop="goDetail(p)">{{ p.name }}</a>
-
-          <div class="ratingRow">
-            <span class="stars" :aria-label="`评分 ${mockRating(p).toFixed(1)} / 5`">
-              {{ starText(mockRating(p)) }}
-            </span>
-            <span class="ratingCount">{{ mockRatingCount(p) }}</span>
-          </div>
-
-          <div class="priceRow">
-            <span class="currency">¥</span>
-            <span class="priceInt">{{ priceParts(p.price).int }}</span>
-            <span class="priceFrac">.{{ priceParts(p.price).frac }}</span>
-          </div>
-          <div class="refPrice">
-            参考价 <del>¥{{ mockReferencePrice(p.price) }}</del>
-          </div>
-
-          <div class="deliveryRow" v-if="p.status === 'ON_SALE'">
-            <template v-if="p.stock > 10">
-              <span class="ok">✓ 次日达</span>
-            </template>
-            <template v-else-if="p.stock > 0">
-              <span class="low">仅剩 {{ p.stock }} 件 - 欲购从速</span>
-            </template>
-            <template v-else>
-              <span class="low">暂时无货</span>
-            </template>
-          </div>
-          <div class="deliveryRow" v-else>
-            <span class="muted">已下架</span>
-          </div>
-
-          <div class="tags" v-if="visibleTags(p).length > 0">
-            <span v-for="t in visibleTags(p)" :key="t" class="tagChip">{{ t }}</span>
-          </div>
-
-          <div class="actions">
-            <button
-              class="cta"
-              type="button"
-              :disabled="p.status !== 'ON_SALE' || p.stock <= 0 || addingId === p.id"
-              @click.stop="quickAdd(p)"
-            >
-              {{ addingId === p.id ? "加入中..." : "加入购物车" }}
-            </button>
-          </div>
-        </div>
-      </div>
+      </router-link>
     </div>
 
-    <div v-if="!loading && items.length === 0" class="empty">
-      <div class="emptyBox">
-        <img :src="iconUrl" class="emptyIcon" alt="At Hoyinl's" />
-        <div class="emptyTitle">没有找到相关商品</div>
-        <div class="emptySub">换个关键词试试，或返回继续浏览热卖商品。</div>
-        <div class="emptyActions">
-          <button class="athoyinls-btn-secondary" type="button" @click="clearSearch">清空搜索</button>
-          <button class="linkBtn" type="button" @click="goHome">返回商品列表</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="pager">
-      <el-pagination
-        background
-        layout="total, prev, pager, next, sizes"
-        :total="total"
-        :page-size="size"
-        :current-page="page"
-        :page-sizes="[12, 24, 48]"
-        @update:current-page="(p:number)=>{page=p; pushQuery();}"
-        @update:page-size="(s:number)=>{size=s; page=1; pushQuery();}"
-      />
-    </div>
-  </div>
+    <nav v-if="!loading && !loadError && totalPages > 1" class="pagination" aria-label="商品分页">
+      <button type="button" :disabled="page <= 1" aria-label="上一页" @click="goPage(page - 1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+      </button>
+      <span>第 {{ page }} / {{ totalPages }} 页</span>
+      <button type="button" :disabled="page >= totalPages" aria-label="下一页" @click="goPage(page + 1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+      </button>
+    </nav>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
 import { api } from "@/api";
-import { showApiError } from "@/shared/http";
-import { useAuthStore } from "@/stores/auth";
 import type { ProductSummary } from "@/shared/types";
 import iconUrl from "@/assets/brand/icon.png";
 
+const PAGE_SIZE = 12;
+const allowedSorts = new Set(["", "price,asc", "price,desc"]);
 const route = useRoute();
 const router = useRouter();
-const auth = useAuthStore();
 
+const draftQ = ref("");
 const q = ref("");
-const sort = ref<string>("");
+const sort = ref("");
 const page = ref(1);
-const size = ref(24);
 const total = ref(0);
 const items = ref<ProductSummary[]>([]);
-const loading = ref(false);
-const addingId = ref<number | null>(null);
-const syncingFromRoute = ref(false);
+const loading = ref(true);
+const loadError = ref("");
 
-const queryKey = computed(() => JSON.stringify({
-  q: typeof route.query.q === "string" ? route.query.q : "",
-  sort: typeof route.query.sort === "string" ? route.query.sort : "",
-  page: typeof route.query.page === "string" ? route.query.page : "",
-  size: typeof route.query.size === "string" ? route.query.size : ""
-}));
+const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)));
+const routeQueryKey = computed(() =>
+  JSON.stringify({
+    q: typeof route.query.q === "string" ? route.query.q : "",
+    sort: typeof route.query.sort === "string" ? route.query.sort : "",
+    page: typeof route.query.page === "string" ? route.query.page : ""
+  })
+);
 
-function syncFromRoute() {
-  syncingFromRoute.value = true;
-  q.value = typeof route.query.q === "string" ? route.query.q : "";
-  sort.value = typeof route.query.sort === "string" ? route.query.sort : "";
-  page.value = Number(route.query.page ?? 1) || 1;
-  size.value = Number(route.query.size ?? 24) || 24;
-  syncingFromRoute.value = false;
+function readRoute() {
+  q.value = typeof route.query.q === "string" ? route.query.q.trim() : "";
+  draftQ.value = q.value;
+  const nextSort = typeof route.query.sort === "string" ? route.query.sort : "";
+  sort.value = allowedSorts.has(nextSort) ? nextSort : "";
+  const nextPage = Number(route.query.page ?? 1);
+  page.value = Number.isInteger(nextPage) && nextPage > 0 ? nextPage : 1;
+}
+
+function queryFor(nextPage = page.value) {
+  return {
+    ...(q.value ? { q: q.value } : {}),
+    ...(sort.value ? { sort: sort.value } : {}),
+    ...(nextPage > 1 ? { page: String(nextPage) } : {})
+  };
 }
 
 async function reload() {
   loading.value = true;
+  loadError.value = "";
   try {
     const data = await api.products({
       page: page.value,
-      size: size.value,
+      size: PAGE_SIZE,
       q: q.value || undefined,
       sort: sort.value || undefined
     });
     items.value = data.items;
     total.value = data.total;
-  } catch (e) {
-    showApiError(e, "商品加载失败");
+  } catch {
+    items.value = [];
+    total.value = 0;
+    loadError.value = "请检查网络连接后重试。";
   } finally {
     loading.value = false;
   }
 }
 
-function goDetail(row: ProductSummary) {
-  void router.push({ name: "productDetail", params: { id: String(row.id) } });
-}
-
-async function quickAdd(p: ProductSummary) {
-  if (!auth.isAuthed) {
-    await router.push({ name: "login", query: { redirect: route.fullPath } });
-    return;
-  }
-  addingId.value = p.id;
-  try {
-    await api.addCartItem({ productId: p.id, quantity: 1 });
-    ElMessage.success("已加入购物车");
-  } catch (e) {
-    showApiError(e, "加入购物车失败");
-  } finally {
-    addingId.value = null;
-  }
-}
-
-function pushQuery() {
-  void router.push({
-    name: "products",
-    query: {
-      ...(q.value ? { q: q.value } : {}),
-      ...(sort.value ? { sort: sort.value } : {}),
-      ...(page.value !== 1 ? { page: String(page.value) } : {}),
-      ...(size.value !== 24 ? { size: String(size.value) } : {})
-    }
-  });
+function submitSearch() {
+  q.value = draftQ.value.trim();
+  page.value = 1;
+  void router.push({ name: "products", query: queryFor(1) });
 }
 
 function clearSearch() {
+  draftQ.value = "";
   q.value = "";
   page.value = 1;
-  pushQuery();
+  void router.push({ name: "products", query: queryFor(1) });
 }
 
-function goHome() {
-  q.value = "";
-  sort.value = "";
+function changeSort() {
   page.value = 1;
-  size.value = 24;
-  pushQuery();
+  void router.push({ name: "products", query: queryFor(1) });
 }
 
-function mockRating(p: ProductSummary) {
-  // deterministic mock rating: 3.5~4.9
-  const v = (p.id * 9301 + 49297) % 14; // 0..13
-  return 3.6 + v * 0.1;
-}
-function mockRatingCount(p: ProductSummary) {
-  const v = (p.id * 233 + 97) % 900;
-  return `(${100 + v})`;
-}
-function starText(rating: number) {
-  const full = Math.max(0, Math.min(5, Math.round(rating)));
-  return "★".repeat(full) + "☆".repeat(5 - full);
-}
-function priceParts(price: number) {
-  const fixed = Number(price).toFixed(2);
-  const [int, frac] = fixed.split(".");
-  return { int, frac };
-}
-function mockReferencePrice(price: number) {
-  const ref = Math.max(price + 1, price * 1.18);
-  return Number(ref).toFixed(2);
+function goPage(nextPage: number) {
+  if (nextPage < 1 || nextPage > totalPages.value || nextPage === page.value) return;
+  page.value = nextPage;
+  void router.push({ name: "products", query: queryFor(nextPage) });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function visibleTags(p: ProductSummary) {
-  const raw = Array.isArray(p.tags) ? p.tags : [];
-  return raw
-    .map((t) => (typeof t === "string" ? t.trim() : ""))
-    .filter((t) => t.length > 0)
-    .filter((t) => t.toLowerCase() !== "prime")
-    .slice(0, 4);
+function formatPrice(value: number) {
+  return new Intl.NumberFormat("zh-CN", {
+    style: "currency",
+    currency: "CNY",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  }).format(Number(value));
 }
 
-watch(queryKey, async () => {
-  syncFromRoute();
-  await reload();
-});
-
-watch(sort, () => {
-  if (syncingFromRoute.value) return;
-  page.value = 1;
-  pushQuery();
+watch(routeQueryKey, () => {
+  readRoute();
+  void reload();
 });
 
 onMounted(() => {
-  syncFromRoute();
+  readRoute();
   void reload();
 });
 </script>
 
 <style scoped>
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 8px;
+.productsPage {
+  padding: clamp(56px, 7vw, 96px) 0 76px;
 }
-.sortWrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
-.sortLabel {
-  color: var(--color-text-secondary);
-  font-size: 13px;
-}
-.sortSelect :deep(.el-input__wrapper) {
-  border-radius: 2px;
-}
-.grid {
+
+.searchForm {
+  width: min(760px, 100%);
+  height: 64px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.card {
-  cursor: pointer;
-  background: var(--color-surface);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 6px;
+  grid-template-columns: 1fr 64px;
   overflow: hidden;
-  transition: box-shadow 0.12s ease, border-color 0.12s ease;
-  display: flex;
-  flex-direction: column;
-}
-.card:hover {
-  box-shadow: 0 2px 10px rgba(15, 17, 17, 0.12);
-  border-color: rgba(0, 0, 0, 0.14);
-}
-.media {
-  width: 100%;
-  height: 190px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.img {
-  width: 100%;
-  height: 190px;
-}
-.imgFallback {
-  width: 100%;
-  height: 190px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;
-}
-.fallbackLogo {
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  filter: grayscale(100%);
-  opacity: 0.35;
-}
-.body {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-.name {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-link);
-  line-height: 1.25;
-  min-height: 34px;
-}
-.name:hover {
-  text-decoration: underline;
-}
-.ratingRow {
-  margin-top: 6px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.stars {
-  color: var(--color-search-cta);
-  font-size: 13px;
-  letter-spacing: 0.5px;
-}
-.ratingCount {
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-.priceRow {
-  margin-top: 6px;
-  color: var(--color-price);
-  font-weight: 800;
-  display: flex;
-  align-items: baseline;
-  gap: 1px;
-}
-.currency {
-  font-size: 12px;
-  font-weight: 700;
-}
-.priceInt {
-  font-size: 22px;
-  line-height: 1;
-}
-.priceFrac {
-  font-size: 12px;
-  font-weight: 700;
-}
-.refPrice {
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-.muted {
-  color: var(--color-text-secondary);
-}
-.deliveryRow {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  min-height: 16px;
-}
-.ok {
-  font-weight: 700;
-}
-.low {
-  color: var(--color-price);
-  font-weight: 700;
-}
-.tags {
-  margin-top: 8px;
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.tagChip {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #fff;
-}
-.actions {
-  margin-top: auto;
-  display: flex;
-}
-.cta {
-  width: 100%;
-  border: 1px solid rgba(0, 0, 0, 0.22);
-  background: var(--color-cta);
-  color: var(--color-cta-text);
-  border-radius: 999px;
-  padding: 8px 10px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.cta:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.cta:hover:not(:disabled) {
-  filter: brightness(0.98);
-}
-.pager {
-  margin-top: 12px;
-  display: flex;
-  justify-content: flex-end;
-}
-.empty {
-  padding: 12px 0 0;
-}
-.emptyBox {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
   background: var(--color-surface);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 6px;
-  padding: 22px 16px;
-  text-align: center;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.emptyIcon {
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  filter: grayscale(100%);
-  opacity: 0.35;
+
+.searchForm:focus-within {
+  border-color: var(--color-sage);
+  box-shadow: 0 0 0 4px rgba(85, 124, 116, 0.1);
 }
-.emptyTitle {
-  margin-top: 10px;
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--color-text);
-}
-.emptySub {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--color-text-secondary);
-}
-.emptyActions {
-  margin-top: 14px;
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.linkBtn {
+
+.searchForm input {
+  min-width: 0;
+  padding: 0 24px;
+  border: 0;
+  outline: 0;
   background: transparent;
-  border: none;
-  color: var(--color-link);
-  font-weight: 700;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  letter-spacing: -0.015em;
+}
+
+.searchForm input::placeholder {
+  color: #8a8a8e;
+}
+
+.searchButton {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
   cursor: pointer;
 }
-.linkBtn:hover {
-  text-decoration: underline;
+
+.searchButton:hover {
+  background: var(--color-sage-soft);
 }
-@media (max-width: 1100px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+.searchButton svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.utilityRow {
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.resultSummary {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+}
+
+.resultSummary span {
+  margin-left: 10px;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.sortControl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-muted);
+  font-family: var(--font-label);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+}
+
+.sortControl select {
+  height: 42px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.sortControl select:focus-visible {
+  border-color: var(--color-sage);
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.productCard,
+.skeletonCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(217, 217, 212, 0.76);
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+
+.productCard {
+  display: flex;
+  flex-direction: column;
+  color: var(--color-ink);
+  animation: productCardEnter 440ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+@keyframes productCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
-@media (max-width: 860px) {
-  .grid {
+
+.productCard:hover {
+  border-color: rgba(85, 124, 116, 0.55);
+  transform: translateY(-3px);
+}
+
+.productMedia,
+.skeletonMedia {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-sage-soft);
+}
+
+.tone2 .productMedia {
+  background: var(--color-sky-mist);
+}
+
+.tone3 .productMedia {
+  background: #eee9df;
+}
+
+.productImage,
+.productFallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.productFallback {
+  filter: grayscale(1);
+  opacity: 0.2;
+}
+
+.productCard:hover .productImage {
+  transform: scale(1.025);
+}
+
+.productInfo {
+  min-height: 150px;
+  padding: 24px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.productInfo h2 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: clamp(1.42rem, 2vw, 1.72rem);
+  font-weight: 600;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.productBottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.price {
+  font-family: var(--font-label);
+  font-size: 0.98rem;
+  letter-spacing: 0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lowStock,
+.unavailable {
+  color: var(--color-danger);
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.skeletonCard {
+  padding-bottom: 26px;
+}
+
+.skeletonMedia,
+.skeletonLine {
+  background: linear-gradient(90deg, #ecece8 25%, #f7f7f5 45%, #ecece8 65%);
+  background-size: 220% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonLine {
+  height: 14px;
+  margin: 24px 24px 0;
+  border-radius: 7px;
+}
+
+.skeletonName {
+  width: 56%;
+}
+
+.skeletonPrice {
+  width: 28%;
+  margin-top: 34px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+.statePanel {
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.statePanel strong {
+  color: var(--color-ink);
+  font-size: 1.3rem;
+  font-weight: 620;
+}
+
+.statePanel p {
+  margin: 10px 0 0;
+  line-height: 1.65;
+}
+
+.statePanel button {
+  margin-top: 22px;
+  padding: 10px 18px;
+  border: 1px solid var(--color-sage);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-sage);
+  cursor: pointer;
+}
+
+.pagination {
+  margin-top: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  color: var(--color-muted);
+  font-size: 0.83rem;
+}
+
+.pagination button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 11px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.pagination button:hover:not(:disabled) {
+  border-color: var(--color-sage);
+  background: var(--color-sage-soft);
+}
+
+.pagination button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.pagination svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 900px) {
+  .productGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 520px) {
-  .grid {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
+
+@media (max-width: 600px) {
+  .productsPage {
+    padding-top: 38px;
+  }
+
+  .searchForm {
+    height: 58px;
+    grid-template-columns: 1fr 56px;
+  }
+
+  .searchForm input {
+    padding-left: 18px;
+  }
+
+  .utilityRow {
+    min-height: 98px;
+    align-items: center;
+  }
+
+  .resultSummary {
+    max-width: 52%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .resultSummary span {
+    display: none;
+  }
+
+  .sortControl > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .sortControl select {
+    max-width: 158px;
+  }
+
+  .productGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .productInfo {
+    min-height: 130px;
+    padding: 20px;
   }
 }
 </style>

@@ -2,17 +2,16 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router"
 import { useAuthStore } from "@/stores/auth";
 
 const routes: RouteRecordRaw[] = [
-  { path: "/", redirect: "/products" },
   { path: "/login", name: "login", component: () => import("@/views/LoginPage.vue") },
   {
     path: "",
     component: () => import("@/views/layouts/CustomerLayout.vue"),
     children: [
+      { path: "", name: "home", component: () => import("@/views/HomePage.vue") },
       { path: "/products", name: "products", component: () => import("@/views/ProductsPage.vue") },
       {
         path: "/products/:id",
         name: "productDetail",
-        meta: { requiresAuth: true },
         component: () => import("@/views/ProductDetailPage.vue")
       },
       { path: "/cart", name: "cart", meta: { requiresAuth: true }, component: () => import("@/views/CartPage.vue") },
