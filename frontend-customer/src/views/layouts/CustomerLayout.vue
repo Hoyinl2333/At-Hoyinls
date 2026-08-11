@@ -1,114 +1,116 @@
 <template>
-  <div class="layout">
-    <header class="header">
+  <div class="layout" :class="{ homeLayout: route.name === 'home' }">
+    <header class="siteHeader">
       <div class="headerInner">
-        <div class="left">
-          <div class="brand" @click="goProducts" role="button" tabindex="0">
-            <img class="logo" :src="logoUrl" alt="At Hoyinl's" />
-            <div class="brandText">At Hoyinl's</div>
-          </div>
-          <div class="shipTo" role="button" tabindex="0" @click="goProducts">
-            <div class="pin" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M12 2c-3.31 0-6 2.69-6 6 0 4.2 6 12 6 12s6-7.8 6-12c0-3.31-2.69-6-6-6zm0 8.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 5.5 12 5.5s2.5 1.12 2.5 2.5S13.38 10.5 12 10.5z"
-                />
-              </svg>
-            </div>
-            <div class="shipText">
-              <div class="shipLine1">Deliver to</div>
-              <div class="shipLine2">{{ deliverTo }}</div>
-            </div>
-          </div>
-        </div>
+        <router-link class="wordmark" :to="{ name: 'home' }" aria-label="At Hoyinl's 首页">
+          At Hoyinl's
+        </router-link>
 
-        <div class="search">
-          <input
-            v-model="searchText"
-            class="searchInput"
-            :placeholder="searchPlaceholder"
-            @keydown.enter="doSearch"
-          />
-          <button class="searchBtn" type="button" @click="doSearch">搜索</button>
-        </div>
+        <nav class="primaryNav" aria-label="主导航">
+          <router-link
+            :class="{ isActive: route.name === 'products' || route.name === 'productDetail' }"
+            :to="{ name: 'products' }"
+          >
+            探索
+          </router-link>
+          <router-link
+            :class="{ isActive: route.name === 'home' && route.hash === '#featured' }"
+            :to="{ name: 'home', hash: '#featured' }"
+          >
+            精选
+          </router-link>
+          <button
+            type="button"
+            :class="{ isActive: route.name === 'orders' || route.name === 'orderDetail' }"
+            @click="goService"
+          >
+            服务
+          </button>
+        </nav>
 
-        <div class="headerNav">
-          <button class="navItem" type="button" @click="goAccount">
-            <div class="navLine1">{{ auth.isAuthed ? "Hi, " + (auth.email ?? "Customer") : "Hi, Sign in" }}</div>
-            <div class="navLine2">Account</div>
+        <nav class="utilityNav" aria-label="账户与购物袋">
+          <router-link
+            v-if="route.name !== 'products'"
+            class="iconButton"
+            :to="{ name: 'products' }"
+            aria-label="搜索商品"
+            title="搜索商品"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.8" />
+              <path d="m16.1 16.1 4 4" />
+            </svg>
+          </router-link>
+
+          <button class="iconButton" type="button" aria-label="账户与订单" title="账户与订单" @click="goAccount">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 21c.4-4.2 3-6.5 7-6.5s6.6 2.3 7 6.5" />
+            </svg>
           </button>
-          <button class="navItem cart" type="button" @click="goCart">
-            <div class="cartIcon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM7.16 14h9.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 21.07 5H6.21L5.27 2H1v2h3l3.6 7.59-1.35 2.44C5.52 15.37 6.48 17 8 17h12v-2H8l1.16-2z"
-                />
-              </svg>
-            </div>
-            <div class="navLine2">Cart</div>
+
+          <button class="iconButton bagButton" type="button" aria-label="购物袋" title="购物袋" @click="goCart">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5.5 8.5h13l.8 12h-14.6l.8-12Z" />
+              <path d="M9 9V6.8a3 3 0 0 1 6 0V9" />
+            </svg>
+            <span v-if="cartCount > 0" class="bagCount" :aria-label="`购物袋中有 ${cartCount} 件商品`">
+              {{ cartCount > 99 ? "99+" : cartCount }}
+            </span>
           </button>
-          <button v-if="auth.isAuthed" class="navItem" type="button" @click="logout">
-            <div class="navLine2">Sign out</div>
+
+          <button
+            v-if="auth.isAuthed"
+            class="iconButton logoutButton"
+            type="button"
+            aria-label="退出登录"
+            title="退出登录"
+            @click="logout"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 4H5v16h5" />
+              <path d="M13 8l4 4-4 4M8 12h9" />
+            </svg>
           </button>
-        </div>
+        </nav>
       </div>
     </header>
-    <main class="content">
+
+    <main class="content" :class="{ contentHome: route.name === 'home' }">
       <router-view />
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessageBox } from "element-plus";
+import { api } from "@/api";
 import { useAuthStore } from "@/stores/auth";
-import logoUrl from "@/assets/brand/logo.png";
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+const cartCount = ref(0);
 
-const deliverTo = ref<string>("—");
-
-onMounted(async () => {
-  try {
-    const res = await fetch("http://ip-api.com/json/?fields=status,city");
-    const data = await res.json();
-    if (data.status === "success" && data.city) {
-      deliverTo.value = data.city;
-    } else if (typeof window !== "undefined") {
-      deliverTo.value = window.location.hostname; // fallback: private IP / localhost
-    }
-  } catch {
-    if (typeof window !== "undefined") deliverTo.value = window.location.hostname;
+async function refreshCartCount() {
+  if (!auth.isAuthed) {
+    cartCount.value = 0;
+    return;
   }
-});
-
-const searchPlaceholder = "搜索 At Hoyinl's 精选商品...";
-const searchText = ref("");
-
-watch(
-  () => route.query.q,
-  (q) => {
-    const text = typeof q === "string" ? q : "";
-    if (searchText.value !== text) searchText.value = text;
-  },
-  { immediate: true }
-);
-
-function goProducts() {
-  void router.push({ name: "products" });
+  try {
+    const cart = await api.cart();
+    cartCount.value = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+  } catch {
+    cartCount.value = 0;
+  }
 }
+
 function goCart() {
   void router.push({ name: "cart" });
 }
-function goOrders() {
-  void router.push({ name: "orders" });
-}
+
 function goAccount() {
   if (auth.isAuthed) {
     void router.push({ name: "orders" });
@@ -117,222 +119,244 @@ function goAccount() {
   void router.push({ name: "login", query: { redirect: route.fullPath } });
 }
 
-function doSearch() {
-  const q = searchText.value.trim();
-  void router.push({
-    name: "products",
-    query: {
-      ...(q ? { q } : {}),
-      sort: typeof route.query.sort === "string" ? route.query.sort : undefined
-    }
-  });
+function goService() {
+  if (auth.isAuthed) {
+    void router.push({ name: "orders" });
+    return;
+  }
+  void router.push({ name: "login", query: { redirect: "/orders" } });
 }
 
 async function logout() {
-  await ElMessageBox.confirm("Sign out of your account?", "Sign out", {
-    confirmButtonText: "Sign out",
-    cancelButtonText: "Cancel",
-    type: "warning"
+  await ElMessageBox.confirm("退出后仍可继续浏览商品。", "确认退出登录？", {
+    confirmButtonText: "退出登录",
+    cancelButtonText: "取消"
   });
   auth.logout();
-  await router.push({ name: "products" });
+  cartCount.value = 0;
+  await router.push({ name: "home" });
 }
+
+const handleCartChanged = () => void refreshCartCount();
+
+watch(
+  () => [auth.isAuthed, route.fullPath],
+  () => void refreshCartCount()
+);
+
+onMounted(() => {
+  window.addEventListener("athoyinls:cart-changed", handleCartChanged);
+  void refreshCartCount();
+});
+
+onBeforeUnmount(() => window.removeEventListener("athoyinls:cart-changed", handleCartChanged));
 </script>
 
 <style scoped>
 .layout {
   min-height: 100vh;
-  background: var(--color-bg);
-}
-.header {
-  background: var(--color-primary);
-  color: #fff;
-}
-.headerInner {
-  height: 60px;
-  display: grid;
-  grid-template-columns: 360px 1fr 320px;
-  align-items: center;
-  gap: 14px;
-  padding: 0 14px;
-  max-width: 1400px;
-  margin: 0 auto;
-  position: relative;
-}
-.left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  padding: 6px 8px;
-  border-radius: 2px;
-  gap: 10px;
-}
-.brand:hover {
-  outline: 1px solid rgba(255, 255, 255, 0.35);
-}
-.logo {
-  height: 34px;
-  width: auto;
-  display: block;
-}
-.brandText {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
-  font-size: 20px;
-  font-weight: 700;
-  color: #fff;
-  white-space: nowrap;
-}
-.shipTo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
-.shipTo:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-.pin {
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.95);
-}
-.pin svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-.shipText {
-  line-height: 1.05;
-}
-.shipLine1 {
-  font-size: 11px;
-  opacity: 0.9;
-}
-.shipLine2 {
-  font-size: 13px;
-  font-weight: 800;
-}
-.search {
-  display: grid;
-  grid-template-columns: 1fr 96px;
-  height: 40px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #fff;
-  width: 100%;
-  max-width: 720px;
-  justify-self: center;
-  min-width: 0; /* allow shrink inside CSS grid; prevents overlap blocking headerNav clicks */
-  position: relative;
-  z-index: 1;
-}
-.searchInput {
-  border: none;
-  outline: none;
-  padding: 0 12px;
-  font-size: 14px;
-  color: var(--color-text);
-  min-width: 0;
-}
-.searchBtn {
-  border: none;
-  cursor: pointer;
-  background: var(--color-search-cta);
-  color: #111;
-  font-weight: 700;
-}
-.searchBtn:hover {
-  filter: brightness(0.97);
-}
-.headerNav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  min-width: 0;
-  position: relative;
-  z-index: 2;
-}
-.navItem {
-  color: #fff;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 8px 8px;
-  border-radius: 2px;
-  text-align: left;
-  line-height: 1.05;
-}
-.navItem:hover {
-  outline: 1px solid rgba(255, 255, 255, 0.35);
-}
-.navLine1 {
-  font-size: 12px;
-  opacity: 0.92;
-  max-width: 240px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.navLine2 {
-  font-size: 13px;
-  font-weight: 700;
-}
-.cart {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-}
-.cartIcon {
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.cartIcon svg {
-  width: 22px;
-  height: 22px;
-  display: block;
-}
-.content {
-  max-width: 1400px;
-  margin: 14px auto;
-  padding: 0 14px;
+  background: var(--color-canvas);
 }
 
-@media (max-width: 980px) {
+.homeLayout {
+  background: var(--color-brand-ivory);
+}
+
+.siteHeader {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 64px;
+  border-bottom: 1px solid rgba(217, 217, 212, 0.82);
+  background: rgba(245, 245, 242, 0.94);
+  backdrop-filter: blur(14px);
+}
+
+.homeLayout .siteHeader {
+  background: rgba(244, 241, 231, 0.95);
+}
+
+.headerInner {
+  width: min(1240px, calc(100% - 40px));
+  height: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 28px;
+}
+
+.wordmark {
+  width: max-content;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.primaryNav,
+.utilityNav {
+  display: flex;
+  align-items: center;
+}
+
+.primaryNav {
+  height: 100%;
+  gap: clamp(24px, 4vw, 52px);
+}
+
+.primaryNav a,
+.primaryNav button {
+  position: relative;
+  height: 100%;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.primaryNav a::after,
+.primaryNav button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--color-sage);
+  transform: scaleX(0);
+  transition: transform 160ms ease;
+}
+
+.primaryNav a:hover::after,
+.primaryNav button:hover::after,
+.primaryNav .isActive::after {
+  transform: scaleX(1);
+}
+
+.utilityNav {
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.iconButton {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.iconButton:hover {
+  background: var(--color-sage-soft);
+}
+
+.iconButton svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bagCount {
+  position: absolute;
+  top: 1px;
+  right: -1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--color-sage);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.content {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.content.contentHome {
+  width: 100%;
+  max-width: none;
+}
+
+@media (max-width: 760px) {
   .headerInner {
-    grid-template-columns: 300px 1fr 220px;
+    width: min(100% - 24px, 1240px);
+    grid-template-columns: 1fr auto;
+    gap: 8px;
   }
-  .search {
-    max-width: 520px;
+
+  .primaryNav {
+    display: none;
+  }
+
+  .content {
+    width: min(100% - 24px, 1240px);
+  }
+
+  .content.contentHome {
+    width: 100%;
   }
 }
-@media (max-width: 720px) {
-  .headerInner {
-    grid-template-columns: 240px 1fr 130px;
+
+@media (max-width: 420px) {
+  .siteHeader {
+    height: 60px;
   }
-  .navItem {
+
+  .headerInner {
+    width: calc(100% - 16px);
+  }
+
+  .wordmark {
+    font-size: 1.25rem;
+  }
+
+  .utilityNav {
+    gap: 0;
+  }
+
+  .iconButton {
+    width: 38px;
+    height: 38px;
     padding: 8px;
   }
-  .navLine1 {
+
+  .logoutButton {
     display: none;
   }
-  .shipTo {
-    display: none;
+
+  .content {
+    width: calc(100% - 24px);
+  }
+
+  .content.contentHome {
+    width: 100%;
   }
 }
 </style>

@@ -39,7 +39,8 @@ public class DemoCatalogSeedRunner implements ApplicationRunner {
                 "手表",
                 new BigDecimal("1999.00"),
                 100,
-                "https://dummyimage.com/600x600/ededed/111111&text=Watch",
+                // Photo: Auguras Pipiras / Unsplash (O43D6CYzxqM)
+                "https://images.unsplash.com/photo-1624096104992-9b4fa3a279dd?auto=format&fit=crop&w=1600&q=84",
                 List.of("智能", "穿戴"),
                 "日常通勤与运动两相宜的智能手表。"
         );
@@ -48,7 +49,8 @@ public class DemoCatalogSeedRunner implements ApplicationRunner {
                 "手机",
                 new BigDecimal("3999.00"),
                 200,
-                "https://dummyimage.com/600x600/ededed/111111&text=Phone",
+                // Photo: Edho Pratama / Unsplash (aj2NByc3srs)
+                "https://images.unsplash.com/photo-1505468726633-0069fc52f4b9?auto=format&fit=crop&w=1600&q=84",
                 List.of("5G", "旗舰"),
                 "大屏高刷与长续航，适合学习与娱乐。"
         );
@@ -57,7 +59,8 @@ public class DemoCatalogSeedRunner implements ApplicationRunner {
                 "电脑",
                 new BigDecimal("5999.00"),
                 50,
-                "https://dummyimage.com/600x600/ededed/111111&text=Laptop",
+                // Photo: Kari Shea / Unsplash (1SAnrIxw5OY)
+                "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1600&q=84",
                 List.of("轻薄", "办公"),
                 "轻薄便携的笔记本电脑，满足日常开发与办公。"
         );
@@ -72,7 +75,18 @@ public class DemoCatalogSeedRunner implements ApplicationRunner {
             String description
     ) {
         productRepository.findByNameIgnoreCase(name).ifPresentOrElse(
-                existing -> log.info("seed product exists: {} (id={})", existing.getName(), existing.getId()),
+                existing -> {
+                    String currentImageUrl = existing.getImageUrl();
+                    if (currentImageUrl == null
+                            || currentImageUrl.isBlank()
+                            || currentImageUrl.startsWith("https://dummyimage.com/")) {
+                        existing.setImageUrl(imageUrl);
+                        productRepository.save(existing);
+                        log.info("seed product image refreshed: {} (id={})", existing.getName(), existing.getId());
+                    } else {
+                        log.info("seed product exists: {} (id={})", existing.getName(), existing.getId());
+                    }
+                },
                 () -> {
                     ProductEntity p = new ProductEntity();
                     p.setName(name);

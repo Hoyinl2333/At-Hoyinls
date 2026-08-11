@@ -37,7 +37,8 @@ VITE_API_BASE_URL=http://localhost:<port>
 ## 邮件
 
 - 本地默认 MailHog：Web `http://localhost:8025`，SMTP `localhost:1025`
-- 邮件仅在订单状态事件触发（支付成功、发货、确认收货）；注册/登录不发邮件
+- 邮件仅在订单状态事件触发：支付成功（`PAYMENT_SUCCEEDED`）、发货（`ORDER_SHIPPED`）、确认收货（`ORDER_COMPLETED`）；注册/登录不发邮件
+- 三类事件都在对应业务事务内写入 Outbox；重复状态操作不会重复入队
 - Outbox 异步发送，主交易只写 `email_outbox`，有 5-10 秒延迟
 
 ## Mock 能力边界

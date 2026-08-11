@@ -1,6 +1,8 @@
 package com.athoyinls.payment.service;
 
 import com.athoyinls.auth.model.RoleCodes;
+import com.athoyinls.auth.entity.UserEntity;
+import com.athoyinls.auth.repo.UserRepository;
 import com.athoyinls.common.api.ErrorCode;
 import com.athoyinls.common.exception.BadRequestException;
 import com.athoyinls.common.exception.ConflictException;
@@ -9,6 +11,7 @@ import com.athoyinls.common.exception.NotFoundException;
 import com.athoyinls.common.id.NoGenerator;
 import com.athoyinls.common.security.CurrentUser;
 import com.athoyinls.customer.service.CustomerEventService;
+import com.athoyinls.notification.service.EmailOutboxService;
 import com.athoyinls.order.entity.OrderEntity;
 import com.athoyinls.order.model.OrderStatus;
 import com.athoyinls.order.repo.OrderRepository;
@@ -18,6 +21,7 @@ import com.athoyinls.payment.entity.PaymentEntity;
 import com.athoyinls.payment.model.PaymentStatus;
 import com.athoyinls.payment.repo.PaymentRepository;
 import java.time.Instant;
+import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,11 +34,21 @@ public class PaymentService {
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final CustomerEventService customerEventService;
+    private final UserRepository userRepository;
+    private final EmailOutboxService emailOutboxService;
 
-    public PaymentService(OrderRepository orderRepository, PaymentRepository paymentRepository, CustomerEventService customerEventService) {
+    public PaymentService(
+            OrderRepository orderRepository,
+            PaymentRepository paymentRepository,
+            CustomerEventService customerEventService,
+            UserRepository userRepository,
+            EmailOutboxService emailOutboxService
+    ) {
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.customerEventService = customerEventService;
+        this.userRepository = userRepository;
+        this.emailOutboxService = emailOutboxService;
     }
 
     @Transactional
@@ -89,9 +103,9 @@ public class PaymentService {
             throw new ForbiddenException("forbidden");
         }
 
-        PaymentEntity payment = paymentRepository.findByPaymentNo(paymentNo)
+        PaymentEntity payment = paymentRepository.findByPaymentNoForUpdate(paymentNo)
                 .orElseThrow(() -> new NotFoundException("payment not found"));
-        OrderEntity order = orderRepository.findById(payment.getOrderId())
+        OrderEntity order = orderRepository.findByIdForUpdate(payment.getOrderId())
                 .orElseThrow(() -> new NotFoundException("order not found"));
         if (order.getUserId() != user.id()) {
             throw new ForbiddenException("forbidden");
@@ -112,8 +126,26 @@ public class PaymentService {
         order.setPaidAt(Instant.now());
         orderRepository.save(order);
 
+        enqueuePaymentMail(order, payment);
         customerEventService.recordPaymentConfirmed(user, paymentNo, order.getOrderNo());
         return toSummary(payment);
+    }
+
+    private void enqueuePaymentMail(OrderEntity order, PaymentEntity payment) {
+        UserEntity user = userRepository.findById(order.getUserId())
+                .orElseThrow(() -> new NotFoundException("user not found"));
+        emailOutboxService.enqueue(
+                "PAYMENT_SUCCEEDED",
+                payment.getPaymentNo(),
+                user.getEmail(),
+                "支付成功",
+                "payment_succeeded",
+                Map.of(
+                        "orderNo", order.getOrderNo(),
+                        "paymentNo", payment.getPaymentNo(),
+                        "payAmount", payment.getAmount()
+                )
+        );
     }
 
     private static PaymentSummary toSummary(PaymentEntity payment) {

@@ -2,6 +2,8 @@ package com.athoyinls.order.service;
 
 import com.athoyinls.address.entity.AddressEntity;
 import com.athoyinls.address.repo.AddressRepository;
+import com.athoyinls.auth.entity.UserEntity;
+import com.athoyinls.auth.repo.UserRepository;
 import com.athoyinls.cart.entity.CartItemEntity;
 import com.athoyinls.cart.repo.CartItemRepository;
 import com.athoyinls.catalog.entity.ProductEntity;
@@ -26,8 +28,10 @@ import com.athoyinls.order.model.OrderStatus;
 import com.athoyinls.order.repo.OrderItemRepository;
 import com.athoyinls.order.repo.OrderRepository;
 import com.athoyinls.customer.service.CustomerEventService;
+import com.athoyinls.notification.service.EmailOutboxService;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -49,6 +53,8 @@ public class OrderService {
     private final OrderItemRepository orderItemRepository;
     private final AddressRepository addressRepository;
     private final CustomerEventService customerEventService;
+    private final UserRepository userRepository;
+    private final EmailOutboxService emailOutboxService;
 
     public OrderService(
             CartItemRepository cartItemRepository,
@@ -56,7 +62,9 @@ public class OrderService {
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
             AddressRepository addressRepository,
-            CustomerEventService customerEventService
+            CustomerEventService customerEventService,
+            UserRepository userRepository,
+            EmailOutboxService emailOutboxService
     ) {
         this.cartItemRepository = cartItemRepository;
         this.productRepository = productRepository;
@@ -64,6 +72,8 @@ public class OrderService {
         this.orderItemRepository = orderItemRepository;
         this.addressRepository = addressRepository;
         this.customerEventService = customerEventService;
+        this.userRepository = userRepository;
+        this.emailOutboxService = emailOutboxService;
     }
 
     @Transactional
@@ -112,12 +122,15 @@ public class OrderService {
         if (cartItems.isEmpty()) {
             throw new BadRequestException("cart is empty");
         }
+        List<CartItemEntity> sortedCartItems = cartItems.stream()
+                .sorted(Comparator.comparingLong(CartItemEntity::getProductId))
+                .toList();
 
-        Map<Long, ProductEntity> products = productRepository.findAllById(cartItems.stream().map(CartItemEntity::getProductId).toList())
+        Map<Long, ProductEntity> products = productRepository.findAllById(sortedCartItems.stream().map(CartItemEntity::getProductId).toList())
                 .stream()
                 .collect(java.util.stream.Collectors.toMap(ProductEntity::getId, Function.identity()));
 
-        for (CartItemEntity ci : cartItems) {
+        for (CartItemEntity ci : sortedCartItems) {
             ProductEntity p = products.get(ci.getProductId());
             if (p == null || p.getStatus() != ProductStatus.ON_SALE) {
                 throw new ConflictException(ErrorCode.BIZ_STOCK_NOT_ENOUGH, "stock not enough");
@@ -128,7 +141,7 @@ public class OrderService {
             }
         }
 
-        BigDecimal total = cartItems.stream()
+        BigDecimal total = sortedCartItems.stream()
                 .map(ci -> {
                     ProductEntity p = products.get(ci.getProductId());
                     return p.getPrice().multiply(BigDecimal.valueOf(ci.getQuantity()));
@@ -153,7 +166,7 @@ public class OrderService {
         order.setRemark(remark);
         OrderEntity saved = orderRepository.save(order);
 
-        for (CartItemEntity ci : cartItems) {
+        for (CartItemEntity ci : sortedCartItems) {
             ProductEntity p = products.get(ci.getProductId());
             OrderItemEntity item = new OrderItemEntity();
             item.setOrderId(saved.getId());
@@ -219,7 +232,7 @@ public class OrderService {
 
     @Transactional
     public void cancelMyOrder(CurrentUser user, String orderNo) {
-        OrderEntity order = orderRepository.findByOrderNo(orderNo)
+        OrderEntity order = orderRepository.findByOrderNoForUpdate(orderNo)
                 .orElseThrow(() -> new NotFoundException("order not found"));
         if (order.getUserId() != user.id()) {
             throw new ForbiddenException("forbidden");
@@ -227,6 +240,17 @@ public class OrderService {
         if (order.getStatus() != OrderStatus.CREATED) {
             throw new ConflictException(ErrorCode.BIZ_ORDER_STATE_INVALID, "order state invalid");
         }
+
+        List<OrderItemEntity> items = orderItemRepository.findByOrderId(order.getId()).stream()
+                .sorted(Comparator.comparingLong(OrderItemEntity::getProductId))
+                .toList();
+        for (OrderItemEntity item : items) {
+            int updated = productRepository.increaseStock(item.getProductId(), item.getQuantity());
+            if (updated != 1) {
+                throw new IllegalStateException("product missing while restoring canceled order stock");
+            }
+        }
+
         order.setStatus(OrderStatus.CANCELED);
         order.setCanceledAt(Instant.now());
         orderRepository.save(order);
@@ -234,7 +258,7 @@ public class OrderService {
 
     @Transactional
     public void confirmReceipt(CurrentUser user, String orderNo, String idempotencyKey) {
-        OrderEntity order = orderRepository.findByOrderNo(orderNo)
+        OrderEntity order = orderRepository.findByOrderNoForUpdate(orderNo)
                 .orElseThrow(() -> new NotFoundException("order not found"));
         if (order.getUserId() != user.id()) {
             throw new ForbiddenException("forbidden");
@@ -249,7 +273,21 @@ public class OrderService {
         order.setCompletedAt(Instant.now());
         orderRepository.save(order);
 
+        enqueueCompletedMail(order);
         customerEventService.recordOrderCompleted(user, orderNo);
+    }
+
+    private void enqueueCompletedMail(OrderEntity order) {
+        UserEntity user = userRepository.findById(order.getUserId())
+                .orElseThrow(() -> new NotFoundException("user not found"));
+        emailOutboxService.enqueue(
+                "ORDER_COMPLETED",
+                order.getOrderNo(),
+                user.getEmail(),
+                "订单已完成",
+                "order_completed",
+                Map.of("orderNo", order.getOrderNo())
+        );
     }
 
     private static OrderSummary toSummary(OrderEntity order) {
