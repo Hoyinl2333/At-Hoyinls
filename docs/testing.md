@@ -33,7 +33,7 @@ docker compose -f docker-compose.prod.yml config \
   | grep -A1 SPRING_PROFILES_ACTIVE
 ```
 
-预期仅显示 `SPRING_PROFILES_ACTIVE: prod`；仓库不再提供 `demo` profile。
+预期显示 `SPRING_PROFILES_ACTIVE: prod`。
 
 ## 最小冒烟（API）
 
@@ -154,4 +154,4 @@ rg -n '参考价|Prime|支付单：|模拟支付确认|创建支付单|label="(C
 
 ## 缺失的验证
 
-无法运行的验证必须说明原因，不得伪造测试通过。冷缓存场景参考 `agent/workflow.md` 的 Codex CLI / CI 冷缓存说明。
+无法运行的验证必须说明原因，不得伪造测试通过。

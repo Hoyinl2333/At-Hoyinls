@@ -1,22 +1,15 @@
 # 部署（deploy）
 
-这份文档的目标很简单：把 At Hoyinl's 跑起来，并且能在 5 分钟内做完一次可复检的冒烟。
+部署 At Hoyinl's ，并且能在 5 分钟内做完一次可复检的冒烟。
 
 配置权威来源：
 - 环境变量模板：`.env.example`
 - 产品/服务器部署：`docker-compose.prod.yml`
 - 本地依赖（MySQL/MailHog）：`docker-compose.yml`
 
-## 在线部署
-- Customer：http://43.136.39.211/products
-- Admin：http://43.136.39.211/admin/
-- Swagger UI：http://43.136.39.211/swagger-ui.html
-- 备注：目前仅提供 IP 访问（域名 `hooo.site` 尚未完成备案）。
-
 ## Profiles（dev / prod）
 - `dev`：本地开发口径；默认启用 seed + mock（可通过配置关闭）。
-- `prod`：产品部署口径；`docker-compose.prod.yml` 固定使用该 profile，服务器 `.env` 不允许覆盖。
-
+- `prod`：产品部署口径；`docker-compose.prod.yml` 。
 ## VPS / Docker 产品部署
 约定：服务器只部署 `main` 分支。
 
