@@ -122,4 +122,4 @@ Register or sign in, browse and search products, add items to the cart, place an
 
 - Product images currently use `imageUrl` only; upload and managed storage are not implemented yet
 - Local email testing defaults to MailHog; product deployment should be configured with real SMTP
-- Customer journey analytics are recorded in best-effort mode, so failures should not block the main transaction path
+- Non-critical customer interaction analytics are recorded on a best-effort basis and never block user actions. Critical conversion events, including order creation and payment completion, are derived from durable backend records.

@@ -1,7 +1,5 @@
 # 架构说明（At Hoyinl's）
 
-这不是“论文式”架构文档，重点是把边界、约定和容易踩坑的地方说清楚，方便你调试与扩展。
-
 ## 技术栈与部署形态
 - 前端：Vue 3 + Vite + TypeScript + Pinia + Element Plus（Customer / Admin 两个工程）
 - 后端：Spring Boot + Spring Security（JWT）+ Spring Data JPA + Flyway
@@ -42,7 +40,7 @@
     - `ROLE_ANALYST`：报表与客户事件只读
 - 权限口径：管理端接口在 `docs/openapi.yaml` 用 `x-roles` 标注允许访问的角色集合；`ROLE_ADMIN` 视为对所有 `x-roles` 放行。
 
-## 订单状态机（强约束）
+## 订单状态机
 - `CREATED` → `PAID` → `SHIPPED` → `COMPLETED`
 - 终态：`CANCELED`（用户取消）
 - 禁止：终态回退；跨状态跳转（例如 `CREATED` 直接到 `SHIPPED`）
@@ -51,7 +49,7 @@
 - 只有订单所有者可以取消 `CREATED` 订单；取消事务按 `order_item` 快照原子回补商品库存，然后落 `CANCELED`。任一商品回补失败会回滚整个事务。
 - 已支付及后续状态禁止取消和库存回补；重复或并发取消只有取得锁且仍看到 `CREATED` 的请求能执行一次回补。
 
-## 幂等语义（避免“多点一次就多扣一次”）
+## 幂等语义
 - 创建订单：要求 `Idempotency-Key`；落库唯一约束，重复提交返回同一订单（首次 201，重复 200）。
 - 创建支付单：按订单幂等（`payment.order_id UNIQUE`），重复创建返回同一 payment。
 - 模拟支付确认：只在 `dev` 且 `app.mock.enabled=true` 时开启；重复确认不重复改状态。

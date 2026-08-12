@@ -53,8 +53,6 @@ frontend-admin/dist/
 frontend-customer/.vite/
 frontend-admin/.vite/
 
-### MY_DOCS ###
-docs/my_docs
 
 # Local-only workspace files (do not publish)
 agent/

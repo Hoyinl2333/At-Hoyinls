@@ -1,22 +1,15 @@
 # 部署（deploy）
 
-这份文档的目标很简单：把 At Hoyinl's 跑起来，并且能在 5 分钟内做完一次可复检的冒烟。
+部署 At Hoyinl's ，并且能在 5 分钟内做完一次可复检的冒烟。
 
 配置权威来源：
 - 环境变量模板：`.env.example`
 - 产品/服务器部署：`docker-compose.prod.yml`
 - 本地依赖（MySQL/MailHog）：`docker-compose.yml`
 
-## 在线部署
-- Customer：http://43.136.39.211/products
-- Admin：http://43.136.39.211/admin/
-- Swagger UI：http://43.136.39.211/swagger-ui.html
-- 备注：目前仅提供 IP 访问（域名 `hooo.site` 尚未完成备案）。
-
 ## Profiles（dev / prod）
 - `dev`：本地开发口径；默认启用 seed + mock（可通过配置关闭）。
-- `prod`：产品部署口径。
-
+- `prod`：产品部署口径；`docker-compose.prod.yml` 。
 ## VPS / Docker 产品部署
 约定：服务器只部署 `main` 分支。
 
@@ -36,8 +29,9 @@ nano .env
 建议至少改这几项：
 - `JWT_SECRET`：JWT HS256 签名密钥，至少 32 字节（太短会启动失败）
 - `MYSQL_ROOT_PASSWORD`：MySQL root 密码
-- `SPRING_PROFILES_ACTIVE=prod`
 - `APP_PUBLIC_BASE_URL=http://<VPS_IP>`（邮件里的“查看订单”链接会用它拼出来）
+
+产品 Compose 已固定 `SPRING_PROFILES_ACTIVE=prod`，无需也不应在 `.env` 中配置 profile。
 
 3) 启动
 ```bash
