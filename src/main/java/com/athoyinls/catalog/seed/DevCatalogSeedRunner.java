@@ -16,14 +16,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
-@Profile("demo")
-public class DemoCatalogSeedRunner implements ApplicationRunner {
-    private static final Logger log = LoggerFactory.getLogger(DemoCatalogSeedRunner.class);
+@Profile("dev")
+public class DevCatalogSeedRunner implements ApplicationRunner {
+    private static final Logger log = LoggerFactory.getLogger(DevCatalogSeedRunner.class);
 
     private final SeedProperties seedProperties;
     private final ProductRepository productRepository;
 
-    public DemoCatalogSeedRunner(SeedProperties seedProperties, ProductRepository productRepository) {
+    public DevCatalogSeedRunner(SeedProperties seedProperties, ProductRepository productRepository) {
         this.seedProperties = seedProperties;
         this.productRepository = productRepository;
     }

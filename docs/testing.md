@@ -26,6 +26,15 @@ cd frontend-admin && npm run build
 BASE_URL=http://localhost:8080 scripts/export-openapi.sh
 ```
 
+产品 Compose 的 profile 防回归检查：
+
+```bash
+docker compose -f docker-compose.prod.yml config \
+  | grep -A1 SPRING_PROFILES_ACTIVE
+```
+
+预期仅显示 `SPRING_PROFILES_ACTIVE: prod`；仓库不再提供 `demo` profile。
+
 ## 最小冒烟（API）
 
 后端启动后执行：

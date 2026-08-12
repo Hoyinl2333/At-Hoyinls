@@ -17,11 +17,12 @@
 |---|---|
 | `JWT_SECRET` | JWT HS256 签名密钥，至少 32 字节（太短启动失败） |
 | `MYSQL_ROOT_PASSWORD` | MySQL root 密码 |
-| `SPRING_PROFILES_ACTIVE` | 激活的 profile（`dev`/`prod`） |
 | `BACKEND_PORT` | 后端端口（默认 8080） |
 | `APP_PUBLIC_BASE_URL` | 公开访问地址（邮件链接拼装用） |
 | `MAIL_HOST`/`MAIL_PORT`/`MAIL_FROM` | SMTP 配置（本地默认 MailHog，产品部署接真实 SMTP） |
 | `APP_SEED_ADMIN_EMAIL`/`APP_SEED_ADMIN_PASSWORD` | 开发种子账号 |
+
+`docker-compose.prod.yml` 将 `SPRING_PROFILES_ACTIVE` 固定为 `prod`，避免服务器 `.env` 误开开发 seed 或 mock 能力。本地后端使用命令行显式指定 `SPRING_PROFILES_ACTIVE=dev`。
 
 ## 前端代理
 

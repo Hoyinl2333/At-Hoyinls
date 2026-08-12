@@ -15,7 +15,7 @@
 
 ## Profiles（dev / prod）
 - `dev`：本地开发口径；默认启用 seed + mock（可通过配置关闭）。
-- `prod`：产品部署口径。
+- `prod`：产品部署口径；`docker-compose.prod.yml` 固定使用该 profile，服务器 `.env` 不允许覆盖。
 
 ## VPS / Docker 产品部署
 约定：服务器只部署 `main` 分支。
@@ -36,8 +36,9 @@ nano .env
 建议至少改这几项：
 - `JWT_SECRET`：JWT HS256 签名密钥，至少 32 字节（太短会启动失败）
 - `MYSQL_ROOT_PASSWORD`：MySQL root 密码
-- `SPRING_PROFILES_ACTIVE=prod`
 - `APP_PUBLIC_BASE_URL=http://<VPS_IP>`（邮件里的“查看订单”链接会用它拼出来）
+
+产品 Compose 已固定 `SPRING_PROFILES_ACTIVE=prod`，无需也不应在 `.env` 中配置 profile。
 
 3) 启动
 ```bash
